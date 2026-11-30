@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import tailwind from "@astrojs/tailwind";
@@ -22,6 +24,36 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
+
+function buildPostLastmodMap() {
+	const map = new Map();
+	const postsRoot = path.resolve("./src/content/posts");
+	if (!fs.existsSync(postsRoot)) return map;
+	const walk = (dir) => {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			const full = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				walk(full);
+			} else if (entry.name.endsWith(".md") || entry.name.endsWith(".mdx")) {
+				const raw = fs.readFileSync(full, "utf-8");
+				const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+				if (!fm) continue;
+				const upd = fm[1].match(/^updated:\s*["']?(\d{4}-\d{2}-\d{2})/m);
+				const pub = fm[1].match(/^published:\s*["']?(\d{4}-\d{2}-\d{2})/m);
+				const dateStr = upd?.[1] || pub?.[1];
+				if (!dateStr) continue;
+				const rel = path.relative(postsRoot, full).replace(/\\/g, "/").replace(/\.(md|mdx)$/, "");
+				const slug = rel.toLowerCase();
+				map.set(`/posts/${slug}/`, new Date(`${dateStr}T00:00:00Z`).toISOString());
+				map.set(`/posts/${rel}/`, new Date(`${dateStr}T00:00:00Z`).toISOString());
+			}
+		}
+	};
+	walk(postsRoot);
+	return map;
+}
+
+const postLastmodMap = buildPostLastmodMap();
 
 // https://astro.build/config
 export default defineConfig({
@@ -90,7 +122,18 @@ export default defineConfig({
 			}
 		}),
         svelte(),
-		sitemap(),
+		sitemap({
+			serialize(item) {
+				try {
+					const pathname = decodeURIComponent(new URL(item.url).pathname);
+					const lm = postLastmodMap.get(pathname) || postLastmodMap.get(pathname.toLowerCase());
+					if (lm) {
+						item.lastmod = lm;
+					}
+				} catch {}
+				return item;
+			},
+		}),
 	],
 	markdown: {
 		remarkPlugins: [
