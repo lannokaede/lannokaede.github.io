@@ -145,9 +145,6 @@ function bindNavPillHover() {
 
 bindNavPillHover();
 updateNavigation();
-function setupNavigation() { window.swup.hooks.on('page:view', updateNavigation); }
-if (window.swup) setupNavigation();
-else document.addEventListener('swup:enable', setupNavigation, { once: true });
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>

@@ -40,8 +40,34 @@ jobs:
       - name: Check Astro
         run: pnpm check
 
+      - name: Restore previous hashed assets
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: prev-astro
+          key: astro-assets-${{ github.run_id }}
+          restore-keys: astro-assets-
+
       - name: Build site and search index
         run: pnpm build
+
+      - name: Preserve previous hashed assets for cache transition
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          mkdir -p next-astro
+          cp -r dist/_astro/. next-astro/
+          if [ -d prev-astro ]; then
+            cp -rn prev-astro/. dist/_astro/
+          fi
+          rm -rf prev-astro
+          mv next-astro prev-astro
+
+      - name: Save current hashed assets for next deploy
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: prev-astro
+          key: astro-assets-${{ github.run_id }}
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

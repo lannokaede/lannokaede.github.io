@@ -1,4 +1,5 @@
 import { toString as mdastToString } from "mdast-util-to-string";
+import { visit } from "unist-util-visit";
 
 export function remarkReadingTime() {
 	return (tree, { data }) => {
@@ -12,7 +13,15 @@ export function remarkReadingTime() {
 		const totalWords = cjkCount + asciiCount;
 		const minutes = Math.max(1, Math.round(cjkCount / 400 + asciiCount / 200));
 
+		let hasMath = false;
+		visit(tree, (node) => {
+			if (node.type === "math" || node.type === "inlineMath") {
+				hasMath = true;
+			}
+		});
+
 		data.astro.frontmatter.words = totalWords;
 		data.astro.frontmatter.minutes = minutes;
+		data.astro.frontmatter.hasMath = hasMath;
 	};
 }

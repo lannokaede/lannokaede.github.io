@@ -3,7 +3,6 @@ import svelte from "@astrojs/svelte";
 import tailwind from "@astrojs/tailwind";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
-import swup from "@swup/astro";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import { defineConfig } from "astro/config";
@@ -30,26 +29,13 @@ export default defineConfig({
 	base: "/",
 	trailingSlash: "always",
 	redirects: { "/2/": "/archive/", "/3/": "/archive/" },
-	// Ship each static page with its styles, avoiding stale hashed CSS after a Pages deployment.
-	build: { inlineStylesheets: "always" },
+	prefetch: {
+		defaultStrategy: "hover",
+	},
+	build: { inlineStylesheets: "auto" },
 	integrations: [
 		tailwind({
 			nesting: true,
-		}),
-		swup({
-			// Keep Swup instance for hooks while using rock-solid document navigation so
-			// rapid clicking never breaks Astro client:only Svelte islands or inline styles.
-			ignore: () => true,
-			theme: false,
-			animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
-			containers: ["#swup-stage", "#toc"],
-			smoothScrolling: true,
-			cache: false,
-			preload: false,
-			accessibility: true,
-			updateHead: true,
-			updateBodyClass: false,
-			globalInstance: true,
 		}),
 		icon({
 			include: {
