@@ -18,13 +18,30 @@ import { formatDateToYYYYMMDD } from "../../utils/date-utils";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
-	return blogEntries.map((entry) => ({
-		params: { slug: entry.slug },
-		props: { entry },
-	}));
+	return blogEntries.map((entry) => {
+		const seriesName = entry.data.series?.trim() || "";
+		const seriesPosts = seriesName
+			? blogEntries
+					.filter((p) => (p.data.series?.trim() || "") === seriesName)
+					.sort((a, b) => {
+						const ao = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+						const bo = b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+						if (ao !== bo) return ao - bo;
+						return a.data.published.getTime() - b.data.published.getTime();
+					})
+			: [];
+		return {
+			params: { slug: entry.slug },
+			props: { entry, seriesPosts },
+		};
+	});
 }
 
-const { entry } = Astro.props;
+const { entry, seriesPosts } = Astro.props;
+const seriesName = entry.data.series?.trim() || "";
+const seriesIndex = seriesName
+	? seriesPosts.findIndex((p) => p.slug === entry.slug) + 1
+	: 0;
 const { Content, headings } = await entry.render();
 const inlineHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
@@ -104,6 +121,17 @@ const jsonLd = {
             </div>
 
             <!-- title -->
+            {seriesName && seriesIndex > 0 && (
+                <div class="mb-2.5 onload-animation">
+                    <a
+                        href="#series-nav"
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-mono-tech bg-[var(--btn-regular-bg)] text-[var(--primary)] border border-[var(--card-border)] hover:border-[var(--primary)]/45 transition"
+                    >
+                        <Icon name="material-symbols:menu-book-outline-rounded" class="text-sm" />
+                        <span>{seriesName} 系列 · 第 {seriesIndex}/{seriesPosts.length} 篇</span>
+                    </a>
+                </div>
+            )}
             <div class="relative onload-animation">
                 <h1
                     data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title"
@@ -184,6 +212,47 @@ const jsonLd = {
 
         </div>
     </div>
+
+    {seriesName && seriesPosts.length > 0 && (
+        <section id="series-nav" class="card-base z-10 overflow-hidden relative w-full mb-4 onload-animation">
+            <div class="win-chrome">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="win-dots text-50" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="font-mono-tech text-[0.68rem] text-50 truncate">~/series/{seriesName}</span>
+                </div>
+                <span class="font-mono-tech text-[0.68rem] text-50 shrink-0">{seriesPosts.length} 篇</span>
+            </div>
+            <div class="p-4 md:p-5 flex flex-col gap-1.5">
+                {seriesPosts.map((p, idx) => {
+                    const isCurrent = p.slug === entry.slug;
+                    return isCurrent ? (
+                        <div class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2 bg-[var(--btn-regular-bg)] border border-[var(--primary)]/35 text-sm">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="font-mono-tech text-xs font-semibold text-[var(--primary)] shrink-0">
+                                    {String(idx + 1).padStart(2, "0")}
+                                </span>
+                                <span class="font-semibold text-90 truncate">{p.data.title}</span>
+                            </div>
+                            <span class="font-mono-tech text-[0.68rem] text-[var(--primary)] shrink-0">当前阅读</span>
+                        </div>
+                    ) : (
+                        <a
+                            href={getPostUrlBySlug(p.slug)}
+                            class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2 hover:bg-[var(--btn-plain-bg-hover)] text-sm text-75 hover:text-[var(--primary)] transition"
+                        >
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="font-mono-tech text-xs text-50 shrink-0">
+                                    {String(idx + 1).padStart(2, "0")}
+                                </span>
+                                <span class="truncate">{p.data.title}</span>
+                            </div>
+                            <Icon name="material-symbols:arrow-forward-rounded" class="text-sm shrink-0 opacity-60" />
+                        </a>
+                    );
+                })}
+            </div>
+        </section>
+    )}
 
     <Comments client:only="svelte" />
 

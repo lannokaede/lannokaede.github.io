@@ -6,6 +6,8 @@ description: 《织课》Go 后端开发笔记，记录 RabbitMQ 异步队列、
 image: /images/anime/kon-club.webp
 tags: [织课, Go, PostgreSQL, Redis, RabbitMQ, MinIO, OnlyOffice]
 category: 项目复盘
+series: 织课
+seriesOrder: 1
 draft: false
 lang: zh_CN
 ---

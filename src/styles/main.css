@@ -258,6 +258,10 @@ html.reduce-motion .scroll-reveal {
     z-index: 10;
 }
 
+.win-chrome .font-mono-tech {
+    font-size: max(0.68rem, 11px);
+}
+
 .win-dots {
     display: inline-flex;
     align-items: center;

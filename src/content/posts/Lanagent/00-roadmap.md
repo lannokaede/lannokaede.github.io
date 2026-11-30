@@ -6,6 +6,8 @@ description: 用 Go 实现个人 Agent 宿主，包含 MCP 拆分、工具权限
 image: /images/anime/kon-practice.webp
 tags: [LanAgent, Go, Agent Harness, MCP, SQLite, Milvus]
 category: 项目复盘
+series: LanAgent
+seriesOrder: 1
 draft: false
 lang: zh_CN
 ---
