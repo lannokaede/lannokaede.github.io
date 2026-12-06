@@ -66,7 +66,7 @@ async function handleLike() {
 {:else if !failed}
 	<div class="inline-flex items-center gap-2 font-mono-tech text-xs">
 		<span
-			class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 bg-black/[0.03] dark:bg-white/[0.05] text-60 border border-[var(--card-border)]"
+			class="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 bg-[var(--surface-2)] text-[var(--ink)] border border-[var(--card-border)] font-medium"
 			title="文章阅读量（同 IP 10 分钟内去重）"
 		>
 			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -81,10 +81,10 @@ async function handleLike() {
 			onclick={handleLike}
 			disabled={liked || liking}
 			aria-pressed={liked}
-			class={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium transition cursor-pointer active:scale-95 border ${
+			class={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 font-medium transition cursor-pointer active:scale-95 border ${
 				liked
-					? "bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30 cursor-default"
-					: "btn-regular border-transparent"
+					? "bg-[var(--kita-soft)] text-[var(--kita-ink)] border-[var(--kita)] cursor-default"
+					: "bg-[var(--surface-2)] text-[var(--ink)] border-[var(--card-border)] hover:border-[var(--kita)] hover:text-[var(--kita-ink)]"
 			}`}
 		>
 			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

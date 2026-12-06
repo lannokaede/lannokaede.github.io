@@ -1,0 +1,119 @@
+---
+// Unified Live House Guitar-Pick FAB Dock
+// Consolidates Chibi Bocchi toggle, Ask Bocchi AI assistant, and Back to Top
+// so floating controls never collide with sidebar cards or mobile footers.
+---
+
+<div id="livehouse-fab-dock" class="fab-dock" aria-label="快捷工具栏">
+	<div id="livehouse-fab-menu" class="fab-menu" role="menu">
+		<button
+			type="button"
+			id="dock-chibi-btn"
+			role="menuitem"
+			class="fab-pill inline-flex items-center gap-2 text-xs font-mono-tech font-medium text-[var(--ink)] cursor-pointer"
+		>
+			<span class="w-2 h-2 rounded-full bg-[#f28cb8]" aria-hidden="true"></span>
+			<span>波奇看板</span>
+		</button>
+		<button
+			type="button"
+			id="dock-ask-btn"
+			role="menuitem"
+			class="fab-pill inline-flex items-center gap-2 text-xs font-mono-tech font-medium text-[var(--ink)] cursor-pointer"
+		>
+			<span class="w-2 h-2 rounded-full bg-[#6f8fe0]" aria-hidden="true"></span>
+			<span>问波奇 AI</span>
+		</button>
+		<button
+			type="button"
+			id="dock-top-btn"
+			role="menuitem"
+			class="fab-pill inline-flex items-center gap-2 text-xs font-mono-tech font-medium text-[var(--ink)] cursor-pointer"
+		>
+			<span class="w-2 h-2 rounded-full bg-[#f5c842]" aria-hidden="true"></span>
+			<span>回到顶部 ↑</span>
+		</button>
+	</div>
+
+	<button
+		type="button"
+		id="livehouse-fab-trigger"
+		class="fab-pick"
+		aria-label="展开工具栏"
+		aria-expanded="false"
+		aria-controls="livehouse-fab-menu"
+		title="快捷工具（波奇看板 / 问波奇 / 回到顶部）"
+	>
+		<svg width="52" height="56" viewBox="0 0 40 44" fill="none" aria-hidden="true">
+			<path
+				d="M20 2C29.5 2 38 5.2 38 14.5C38 23.6 25.2 42 20 42C14.8 42 2 23.6 2 14.5C2 5.2 10.5 2 20 2Z"
+				fill="var(--bocchi)"
+				stroke="#1d1a24"
+				stroke-width="2"
+			/>
+			<path
+				d="M11 15L16.5 19.5L11 23.5M20 23.5H28.5"
+				stroke="#1d1a24"
+				stroke-width="2.4"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</svg>
+	</button>
+</div>
+
+<script>
+function initLiveHouseDock() {
+	const dock = document.getElementById("livehouse-fab-dock");
+	const trigger = document.getElementById("livehouse-fab-trigger");
+	const chibiBtn = document.getElementById("dock-chibi-btn");
+	const askBtn = document.getElementById("dock-ask-btn");
+	const topBtn = document.getElementById("dock-top-btn");
+	if (!dock || !trigger || (dock as any).__bound) return;
+	(dock as any).__bound = true;
+
+	const setOpen = (open: boolean) => {
+		dock.classList.toggle("open", open);
+		trigger.setAttribute("aria-expanded", String(open));
+		trigger.setAttribute("aria-label", open ? "收起工具栏" : "展开工具栏");
+	};
+
+	trigger.addEventListener("click", (e) => {
+		e.stopPropagation();
+		setOpen(!dock.classList.contains("open"));
+	});
+
+	chibiBtn?.addEventListener("click", () => {
+		setOpen(false);
+		window.dispatchEvent(new CustomEvent("bocchi:toggle-pet"));
+	});
+
+	askBtn?.addEventListener("click", () => {
+		setOpen(false);
+		window.dispatchEvent(new CustomEvent("bocchi:chat"));
+	});
+
+	topBtn?.addEventListener("click", () => {
+		setOpen(false);
+		const reduced =
+			document.documentElement.classList.contains("reduce-motion") ||
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+	});
+
+	document.addEventListener("click", (e) => {
+		if (!dock.contains(e.target as Node) && dock.classList.contains("open")) {
+			setOpen(false);
+		}
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && dock.classList.contains("open")) {
+			setOpen(false);
+			trigger.focus();
+		}
+	});
+}
+
+initLiveHouseDock();
+</script>

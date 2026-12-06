@@ -2,7 +2,6 @@
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import { getCategoryList } from "../../utils/content-utils";
-import ButtonLink from "../control/ButtonLink.astro";
 import WidgetLayout from "./WidgetLayout.astro";
 
 const categories = await getCategoryList();
@@ -23,15 +22,30 @@ const style = Astro.props.style;
 <WidgetLayout name={i18n(I18nKey.categories)} subtitle="~/categories" id="categories" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT}
                 class={className} style={style}
 >
-    <div class="flex flex-col gap-1">
-        {categories.map((c) => (
-            <ButtonLink
-                url={c.url}
-                badge={String(c.count).padStart(2, "0")}
-                label={`View all posts in the ${c.name.trim()} category`}
-            >
-                {c.name.trim()}
-            </ButtonLink>
-        ))}
+    <div class="flex flex-col gap-1.5">
+        {categories.map((c) => {
+            const label = c.name.trim();
+            const dotColor =
+                label === "技术笔记"
+                    ? "bg-[var(--ryo)]"
+                    : label === "项目复盘"
+                        ? "bg-[var(--nijika)]"
+                        : "bg-[var(--bocchi)]";
+            return (
+                <a
+                    href={c.url}
+                    aria-label={`View all posts in the ${label} category`}
+                    class="group flex items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-sm text-[var(--ink)] hover:bg-[var(--btn-plain-bg-hover)] transition"
+                >
+                    <span class="inline-flex items-center gap-2 min-w-0 truncate font-medium">
+                        <span class:list={["w-2 h-2 rounded-full shrink-0", dotColor]} aria-hidden="true"></span>
+                        <span class="truncate">{label}</span>
+                    </span>
+                    <span class="font-mono-tech text-xs px-2 py-0.5 rounded-[6px] bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--card-border)] shrink-0">
+                        {String(c.count).padStart(2, "0")}
+                    </span>
+                </a>
+            );
+        })}
     </div>
 </WidgetLayout>

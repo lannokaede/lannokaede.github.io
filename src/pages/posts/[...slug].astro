@@ -2,8 +2,6 @@
 import path from "node:path";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import { getDir, getPostUrlBySlug, url } from "@utils/url-utils";
@@ -17,289 +15,189 @@ import { profileConfig, siteConfig } from "../../config";
 import { formatDateToYYYYMMDD } from "../../utils/date-utils";
 
 export async function getStaticPaths() {
-	const blogEntries = await getSortedPosts();
-	return blogEntries.map((entry) => {
-		const seriesName = entry.data.series?.trim() || "";
-		const seriesPosts = seriesName
-			? blogEntries
-					.filter((p) => (p.data.series?.trim() || "") === seriesName)
-					.sort((a, b) => {
-						const ao = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
-						const bo = b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
-						if (ao !== bo) return ao - bo;
-						return a.data.published.getTime() - b.data.published.getTime();
-					})
-			: [];
-		return {
-			params: { slug: entry.slug },
-			props: { entry, seriesPosts },
-		};
-	});
+  const blogEntries = await getSortedPosts();
+
+  return blogEntries.map((entry) => {
+    const seriesName = entry.data.series?.trim();
+    const seriesPosts = seriesName
+      ? blogEntries
+          .filter((post) => post.data.series?.trim() === seriesName)
+          .sort((a, b) =>
+            (a.data.seriesOrder ?? Infinity) - (b.data.seriesOrder ?? Infinity) ||
+            a.data.published.getTime() - b.data.published.getTime()
+          )
+          .map(({ slug, data }) => ({ slug, title: data.title }))
+      : [];
+
+    const tags = new Set(entry.data.tags);
+    const relatedPosts = blogEntries
+      .filter((post) => post.slug !== entry.slug)
+      .map(({ slug, data }) => ({
+        slug,
+        title: data.title,
+        category: data.category,
+        published: data.published,
+        tags: data.tags,
+        score: [...new Set(data.tags)].filter((tag) => tags.has(tag)).length +
+          Number(Boolean(entry.data.category) && data.category === entry.data.category),
+      }))
+      .sort((a, b) => b.score - a.score || b.published.getTime() - a.published.getTime())
+      .slice(0, 2)
+      .map(({ slug, title, category, published, tags }) => ({
+        slug, title, category, published, tags,
+      }));
+
+    const trackNumber = String(blogEntries.findIndex(p => p.slug === entry.slug) + 1).padStart(2, "0");
+    return { params: { slug: entry.slug }, props: { entry, seriesPosts, relatedPosts, trackNumber } };
+  });
 }
 
-const { entry, seriesPosts } = Astro.props;
-const seriesName = entry.data.series?.trim() || "";
-const seriesIndex = seriesName
-	? seriesPosts.findIndex((p) => p.slug === entry.slug) + 1
-	: 0;
-const { Content, headings } = await entry.render();
-const inlineHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const { entry, seriesPosts, relatedPosts, trackNumber } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const inlineHeadings = headings.filter(({ depth }) => depth >= 2 && depth <= 3);
+const seriesName = entry.data.series?.trim();
+const seriesIndex = seriesPosts.findIndex((post) => post.slug === entry.slug) + 1;
+const pageAccent = entry.data.category === "技术笔记" ? "ryo"
+  : entry.data.category === "项目复盘" ? "nijika" : "bocchi";
+const stampClass = `stamp-${pageAccent}`;
+const coverTransitionName = `post-cover-${entry.slug.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+const lastDate = entry.data.updated ?? entry.data.published;
+const ageMonths = Math.floor((Date.now() - lastDate.getTime()) / (1000 * 60 * 60 * 24 * 30));
+const isOutdated = ageMonths >= 6;
 
-const { remarkPluginFrontmatter } = await entry.render();
-
-const coverImageUrl = entry.data.image
-	? new URL(entry.data.image, Astro.site).toString()
-	: new URL(siteConfig.banner.src, Astro.site).toString();
-
-const postUrl = new URL(`/posts/${entry.slug}/`, Astro.site).toString();
-const postDescription = entry.data.description || remarkPluginFrontmatter.excerpt || entry.data.title;
-const publishedISO = entry.data.published.toISOString();
-const modifiedISO = (entry.data.updated ?? entry.data.published).toISOString();
-
+const articleUrl = new URL(getPostUrlBySlug(entry.slug), Astro.site ?? Astro.url);
+const description = entry.data.description || entry.data.title;
+const readingStats = remarkPluginFrontmatter.readingTime;
 const jsonLd = {
-	"@context": "https://schema.org",
-	"@type": "BlogPosting",
-	headline: entry.data.title,
-	description: postDescription,
-	keywords: entry.data.tags,
-	image: coverImageUrl,
-	url: postUrl,
-	mainEntityOfPage: postUrl,
-	author: {
-		"@type": "Person",
-		name: profileConfig.name,
-		url: Astro.site,
-	},
-	datePublished: formatDateToYYYYMMDD(entry.data.published),
-	dateModified: formatDateToYYYYMMDD(entry.data.updated ?? entry.data.published),
-	inLanguage: entry.data.lang
-		? entry.data.lang.replace("_", "-")
-		: siteConfig.lang.replace("_", "-"),
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: entry.data.title,
+  description,
+  keywords: entry.data.tags.join(", "),
+  image: entry.data.image ? new URL(entry.data.image, articleUrl).href : undefined,
+  url: articleUrl.href,
+  mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl.href },
+  author: { "@type": "Person", name: profileConfig.name },
+  datePublished: entry.data.published.toISOString(),
+  dateModified: lastDate.toISOString(),
+  inLanguage: entry.data.lang || siteConfig.lang,
 };
 ---
+
 <MainGridLayout
-	banner={entry.data.image}
-	title={entry.data.title}
-	description={postDescription}
-	lang={entry.data.lang}
-	setOGTypeArticle={true}
-	hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
-	publishedTime={publishedISO}
-	modifiedTime={modifiedISO}
-	tags={entry.data.tags}
-	headings={headings}
+  title={entry.data.title}
+  description={description}
+  lang={entry.data.lang}
+  banner={entry.data.image}
+  headings={headings}
+  accent={pageAccent}
 >
-    <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
-        <div id="post-container" class:list={["card-base z-10 overflow-hidden relative w-full ",
-            {}
-        ]}>
-            <!-- Unified Studio Window Chrome -->
-            <div class="win-chrome">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="win-dots win-dots-vivid" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <span class="font-mono-tech text-[0.68rem] text-50 truncate">~/posts/{entry.slug}.md</span>
-                </div>
-                <span class="font-mono-tech text-[0.65rem] text-50 shrink-0">{entry.data.category || "article"}</span>
-            </div>
-            <div class="px-6 md:px-9 pt-6 pb-4">
-            <div class="flex flex-row font-mono-tech text-black/45 dark:text-white/45 gap-5 mb-3 transition onload-animation">
-                <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
-                        <Icon name="material-symbols:notes-rounded"></Icon>
-                    </div>
-                    <div class="text-sm">{remarkPluginFrontmatter.words} {" " + i18n(I18nKey.wordsCount)}</div>
-                </div>
-                <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
-                        <Icon name="material-symbols:schedule-outline-rounded"></Icon>
-                    </div>
-                    <div class="text-sm">
-                        {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
-                    </div>
-                </div>
-            </div>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
 
-            <!-- title -->
-            {seriesName && seriesIndex > 0 && (
-                <div class="mb-2.5 onload-animation">
-                    <a
-                        href="#series-nav"
-                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-mono-tech bg-[var(--btn-regular-bg)] text-[var(--primary)] border border-[var(--card-border)] hover:border-[var(--primary)]/45 transition"
-                    >
-                        <Icon name="material-symbols:menu-book-outline-rounded" class="text-sm" />
-                        <span>{seriesName} 系列 · 第 {seriesIndex}/{seriesPosts.length} 篇</span>
-                    </a>
-                </div>
-            )}
-            <div class="relative onload-animation">
-                <h1
-                    data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title"
-                    class="transition w-full block font-display font-bold mb-3
-                    text-2xl md:text-[2rem] leading-snug
-                    text-black/90 dark:text-white/90
-                    md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
-                    before:absolute before:top-[0.45rem] before:left-[-1.125rem]
-                ">
-                    {entry.data.title}
-                </h1>
-            </div>
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <a href={url("/")} class="btn-regular inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs font-mono-tech border border-[var(--card-border)]">← 返回演出列表</a>
+    <button type="button" data-focus-toggle aria-pressed="false" class="btn-regular inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs font-mono-tech border border-[var(--card-border)] cursor-pointer"><span data-focus-label>专注模式 F</span></button>
+  </div>
 
-            <!-- metadata -->
-            <div class="onload-animation">
-                <PostMetadata
-                        class="mb-5"
-                        published={entry.data.published}
-                        updated={entry.data.updated}
-                        tags={entry.data.tags}
-                        category={entry.data.category}
-                ></PostMetadata>
-                {!entry.data.image && <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div>}
-            </div>
-
-            <!-- always show cover as long as it has one -->
-            {entry.data.image &&
-                <ImageWrapper id="post-cover" src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mb-6 rounded-2xl ring-1 ring-black/5 dark:ring-white/10 shadow-md banner-container aspect-[16/9] md:aspect-auto md:max-h-[22rem] onload-animation"/>
-            }
-
-            {inlineHeadings.length >= 2 && (
-                <details class="2xl:hidden mb-6 rounded-xl border border-[var(--line-divider)] bg-black/[0.02] dark:bg-white/[0.03] px-4 py-3 onload-animation">
-                    <summary class="cursor-pointer select-none font-semibold text-sm text-75 flex items-center justify-between">
-                        <span>目录（{inlineHeadings.length} 节）</span>
-                        <span class="text-xs text-50">展开 / 收起</span>
-                    </summary>
-                    <nav aria-label="文章目录" class="mt-2.5 pt-2.5 border-t border-dashed border-[var(--line-divider)] flex flex-col gap-1.5">
-                        {inlineHeadings.map((h) => (
-                            <a href={`#${h.slug}`}
-                               class:list={[
-                                   "text-sm text-75 hover:text-[var(--primary)] transition py-0.5 truncate",
-                                   {"pl-4 text-[0.85rem] text-50": h.depth === 3}
-                               ]}>
-                                {h.text.replace(/#$/, "")}
-                            </a>
-                        ))}
-                    </nav>
-                </details>
-            )}
-
-            <Markdown class="mb-6 markdown-content onload-animation">
-                <Content />
-            </Markdown>
-
-            <!-- Quick share / stats / copy link bar -->
-            <div class="mb-5 pt-4 border-t border-dashed border-[var(--line-divider)] flex flex-wrap items-center justify-between gap-3 onload-animation">
-                <PostStats client:only="svelte" slug={entry.slug} />
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        data-copy-post-link
-                        class="btn-regular inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer active:scale-95"
-                    >
-                        <Icon name="material-symbols:link-rounded" class="text-sm" />
-                        <span data-copy-link-label>复制文章链接</span>
-                    </button>
-                    <a
-                        href={url("/archive/")}
-                        class="btn-regular inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium active:scale-95"
-                    >
-                        <span>全部文章</span>
-                    </a>
-                </div>
-            </div>
-
-            {licenseConfig.enable && <License title={entry.data.title} slug={entry.slug} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
-            </div>
-
-        </div>
+  <article id="post-container" class="card-base mb-4 min-w-0 overflow-hidden">
+    <div class="win-chrome">
+      <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <span class="font-mono-tech text-[0.7rem] text-[var(--ink-muted)] truncate">~/setlist/{entry.slug}.md</span>
+      <span class="ml-auto font-mono-tech text-[0.68rem] text-[var(--ink-muted)] shrink-0">TRK {trackNumber} · {entry.data.category || "article"}</span>
     </div>
+    <div class="px-5 md:px-9 pt-6 pb-6">
+      <div class="flex flex-wrap items-baseline gap-x-3">
+        {entry.data.category && <span class:list={["cat-stamp mb-3", stampClass]}>{entry.data.category}</span>}
+        {seriesName && <a href="#series-nav" class="btn-regular mb-3 rounded-full px-3 py-1 text-xs font-mono-tech">{seriesName} 系列 · 第 {seriesIndex}/{seriesPosts.length} 篇</a>}
+      </div>
+      <h1 data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title" class="transition w-full block font-display font-bold mb-3 text-2xl md:text-[2.1rem] leading-snug text-[var(--ink)] border-l-4 border-[var(--page-accent)] pl-3.5">{entry.data.title}</h1>
+      {readingStats && <p class="mb-2 text-xs font-mono-tech">{readingStats.words} 字 · 约 {Math.max(1, Math.ceil(readingStats.minutes))} 分钟</p>}
+      <PostMetadata class="mb-5" published={entry.data.published} updated={entry.data.updated} tags={entry.data.tags} category={entry.data.category} />
 
-    {seriesName && seriesPosts.length > 0 && (
-        <section id="series-nav" class="card-base z-10 overflow-hidden relative w-full mb-4 onload-animation">
-            <div class="win-chrome">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="win-dots text-50" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <span class="font-mono-tech text-[0.68rem] text-50 truncate">~/series/{seriesName}</span>
-                </div>
-                <span class="font-mono-tech text-[0.68rem] text-50 shrink-0">{seriesPosts.length} 篇</span>
-            </div>
-            <div class="p-4 md:p-5 flex flex-col gap-1.5">
-                {seriesPosts.map((p, idx) => {
-                    const isCurrent = p.slug === entry.slug;
-                    return isCurrent ? (
-                        <div class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2 bg-[var(--btn-regular-bg)] border border-[var(--primary)]/35 text-sm">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="font-mono-tech text-xs font-semibold text-[var(--primary)] shrink-0">
-                                    {String(idx + 1).padStart(2, "0")}
-                                </span>
-                                <span class="font-semibold text-90 truncate">{p.data.title}</span>
-                            </div>
-                            <span class="font-mono-tech text-[0.68rem] text-[var(--primary)] shrink-0">当前阅读</span>
-                        </div>
-                    ) : (
-                        <a
-                            href={getPostUrlBySlug(p.slug)}
-                            class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2 hover:bg-[var(--btn-plain-bg-hover)] text-sm text-75 hover:text-[var(--primary)] transition"
-                        >
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="font-mono-tech text-xs text-50 shrink-0">
-                                    {String(idx + 1).padStart(2, "0")}
-                                </span>
-                                <span class="truncate">{p.data.title}</span>
-                            </div>
-                            <Icon name="material-symbols:arrow-forward-rounded" class="text-sm shrink-0 opacity-60" />
-                        </a>
-                    );
-                })}
-            </div>
-        </section>
-    )}
-
-    <Comments client:only="svelte" />
-
-    {(entry.data.nextSlug || entry.data.prevSlug) && (
-        <div class="grid grid-cols-1 md:grid-cols-2 mb-4 gap-4 w-full">
-            {entry.data.nextSlug ? (
-                <a href={getPostUrlBySlug(entry.data.nextSlug)}
-                   class="group w-full overflow-hidden active:scale-[0.98] transition">
-                    <div class="card-base post-card rounded-2xl w-full overflow-hidden">
-                        <div class="win-chrome">
-                            <div class="flex items-center gap-1.5">
-                                <span class="win-dots text-50" aria-hidden="true"><span></span><span></span><span></span></span>
-                                <span class="font-mono-tech text-[0.62rem] text-50">← PREV</span>
-                            </div>
-                            <span class="font-mono-tech text-[0.6rem] text-50">上一篇</span>
-                        </div>
-                        <div class="px-4 py-3 flex items-center justify-start gap-2.5">
-                            <Icon name="material-symbols:chevron-left-rounded" class="shrink-0 text-[1.45rem] text-[var(--primary)] transition-transform group-hover:-translate-x-0.5" />
-                            <div class="font-bold text-sm md:text-[0.95rem] overflow-hidden transition overflow-ellipsis whitespace-nowrap text-75 group-hover:text-[var(--primary)]">
-                                {entry.data.nextTitle}
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            ) : <div class="hidden md:block" />}
-
-            {entry.data.prevSlug ? (
-                <a href={getPostUrlBySlug(entry.data.prevSlug)}
-                   class="group w-full overflow-hidden active:scale-[0.98] transition">
-                    <div class="card-base post-card rounded-2xl w-full overflow-hidden">
-                        <div class="win-chrome">
-                            <span class="font-mono-tech text-[0.6rem] text-50">下一篇</span>
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-mono-tech text-[0.62rem] text-50">NEXT →</span>
-                                <span class="win-dots text-50" aria-hidden="true"><span></span><span></span><span></span></span>
-                            </div>
-                        </div>
-                        <div class="px-4 py-3 flex items-center justify-end gap-2.5 text-right">
-                            <div class="font-bold text-sm md:text-[0.95rem] overflow-hidden transition overflow-ellipsis whitespace-nowrap text-75 group-hover:text-[var(--primary)]">
-                                {entry.data.prevTitle}
-                            </div>
-                            <Icon name="material-symbols:chevron-right-rounded" class="shrink-0 text-[1.45rem] text-[var(--primary)] transition-transform group-hover:translate-x-0.5" />
-                        </div>
-                    </div>
-                </a>
-            ) : <div class="hidden md:block" />}
+      {entry.data.image && (
+        <div id="post-cover" class="poster-frame mb-6 aspect-[16/9] md:aspect-auto md:max-h-[24rem] relative" style={`view-transition-name: ${coverTransitionName};`}>
+          <span class="poster-tape" aria-hidden="true"></span>
+          <ImageWrapper src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} alt={entry.data.title} class="w-full h-full" priority />
         </div>
-    )}
+      )}
+      {isOutdated && <div class="outdated-banner mb-6 rounded-[6px] px-4 py-3 text-xs md:text-sm font-mono-tech">♪ 这首歌是 {ageMonths} 个月前写的，部分内容或配置可能已过时，实操前请核对最新版本。</div>}
+      {inlineHeadings.length >= 2 && (
+        <details class="2xl:hidden mb-6 rounded-[8px] border border-[var(--card-border)] px-4 py-3">
+          <summary class="cursor-pointer font-mono-tech text-sm">目录（{inlineHeadings.length} 节）</summary>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            {inlineHeadings.map(({ depth, slug, text }) => (
+              <li class:list={[depth === 3 && "pl-4"]}><a href={`#${slug}`}>{text}</a></li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <Markdown class="mb-6 markdown-content"><Content /></Markdown>
+      <div class="mb-5 pt-4 border-t border-dashed border-[var(--line-divider)] flex flex-wrap items-center justify-between gap-3">
+        <PostStats client:only="svelte" slug={entry.slug} />
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono-tech">
+          <button type="button" data-copy-post-link class="btn-regular inline-flex items-center gap-1.5 rounded-[6px] px-3 py-2">
+            <Icon name="material-symbols:link" class="text-base" />
+            <span data-copy-link-label aria-live="polite">复制文章链接</span>
+          </button>
+          <a href={url("/archive/")}>全部曲目</a>
+        </div>
+      </div>
+      {licenseConfig.enable && <License title={entry.data.title} slug={entry.slug} pubDate={entry.data.published} class="rounded-[8px] license-container" />}
+    </div>
+  </article>
+
+  {seriesName && seriesPosts.length > 0 && (
+    <nav id="series-nav" aria-label={`${seriesName} 系列`} class="card-base mb-4 overflow-hidden">
+      <div class="win-chrome">
+        <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <span class="truncate">~/series/{seriesName}</span><span class="ml-auto shrink-0">{seriesPosts.length} 篇</span>
+      </div>
+      <ol class="list-decimal space-y-2 py-4 pl-12 pr-5">
+        {seriesPosts.map((post) => (
+          <li><a href={getPostUrlBySlug(post.slug)} aria-current={post.slug === entry.slug ? "page" : undefined} class:list={[post.slug === entry.slug && "font-bold text-[var(--page-accent)]"]}>{post.title}</a></li>
+        ))}
+      </ol>
+    </nav>
+  )}
+
+  {relatedPosts.length > 0 && (
+    <section id="related-posts" aria-label="同场演出" class="card-base mb-4 overflow-hidden">
+      <div class="win-chrome">
+        <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <span>~/encore</span><span class="ml-auto">同场演出 · RELATED</span>
+      </div>
+      <div class="grid gap-3 p-4 sm:grid-cols-2">
+        {relatedPosts.map((post) => (
+          <a href={getPostUrlBySlug(post.slug)} class="border border-dashed border-[var(--line-divider)] rounded-[8px] p-3.5 hover:border-[var(--page-accent)] transition">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech">
+              <time datetime={post.published.toISOString()}>{formatDateToYYYYMMDD(post.published)}</time>
+              <span class="rounded border border-[var(--card-border)] px-2 py-0.5">{post.category || "article"}</span>
+            </div>
+            <span class="font-display font-bold">{post.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <Comments client:only="svelte" />
+
+  {(entry.data.nextSlug || entry.data.prevSlug) && (
+    <nav aria-label="切换曲目" class="mt-4 grid gap-3 sm:grid-cols-2">
+      {entry.data.nextSlug && (
+        <a href={getPostUrlBySlug(entry.data.nextSlug)} class="card-base border-l-4 border-[var(--page-accent)] p-5">
+          <span class="mb-2 block text-xs font-mono-tech">上一首 ←</span>
+          <span class="font-display font-bold">{entry.data.nextTitle}</span>
+        </a>
+      )}
+      {entry.data.prevSlug && (
+        <a href={getPostUrlBySlug(entry.data.prevSlug)} class="card-base border-l-4 border-[var(--page-accent)] p-5 sm:col-start-2">
+          <span class="mb-2 block text-xs font-mono-tech">下一首 →</span>
+          <span class="font-display font-bold">{entry.data.prevTitle}</span>
+        </a>
+      )}
+    </nav>
+  )}
 
 </MainGridLayout>

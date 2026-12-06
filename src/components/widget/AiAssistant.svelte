@@ -270,30 +270,21 @@ let quickPrompts = $derived(
 );
 </script>
 
-<!-- Mobile & tablet floating trigger (desktop uses Bocchi's dock 问答 button) -->
-<button
-	type="button"
-	onclick={toggleChat}
-	aria-label="打开波奇 AI 小助手"
-	class="lg:hidden fixed right-4 bottom-4 z-40 bocchi-dock inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-90 hover:text-[var(--primary)] transition active:scale-95 cursor-pointer"
->
-	<span class="w-2 h-2 rounded-full bg-pink-400 animate-soft-pulse"></span>
-	<span>问波奇</span>
-</button>
+<!-- Triggered via unified bottom-right Guitar-Pick FAB Dock (bocchi:chat event) -->
 
-<!-- Studio Window AI Chat Panel -->
+<!-- Live House Terminal AI Chat Panel -->
 {#if isOpen}
 	<section
 		id="bocchi-ai-panel"
 		aria-label="波奇 AI 小助手"
-		class="card-base fixed z-50 left-3 right-3 bottom-16 sm:left-auto sm:right-5 sm:bottom-5 lg:left-[17.25rem] lg:right-auto lg:bottom-[3.25rem] w-auto sm:w-[23.5rem] flex flex-col overflow-hidden shadow-2xl"
-		style="max-height: min(32rem, calc(100vh - 6rem));"
+		class="card-base fixed z-50 left-3 right-3 bottom-[5.5rem] sm:left-auto sm:right-5 sm:bottom-[5.5rem] w-auto sm:w-[23.5rem] flex flex-col overflow-hidden"
+		style="max-height: min(32rem, calc(100vh - 7.5rem));"
 	>
 		<!-- Window Chrome -->
 		<div class="win-chrome">
 			<div class="flex items-center gap-2 min-w-0">
-				<span class="win-dots win-dots-vivid" aria-hidden="true"><span></span><span></span><span></span></span>
-				<span class="font-mono-tech text-[0.68rem] text-75 font-semibold truncate">~/bocchi-ai</span>
+				<span class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+				<span class="font-mono-tech text-[0.68rem] text-[var(--ink)] font-semibold truncate">~/bocchi-ai</span>
 				{#if statusLoaded}
 					{#if isOwner}
 						<span class="font-mono-tech text-[0.6rem] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">

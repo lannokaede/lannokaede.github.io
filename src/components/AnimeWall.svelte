@@ -1,281 +1,227 @@
 <script lang="ts">
-interface AnimeItem {
-	id: string;
-	subjectId?: number;
-	title: string;
-	originalTitle?: string;
-	status: "watching" | "watched" | "wish" | "on_hold" | "dropped";
-	watched: number;
-	total: number;
-	score: number | null;
-	bgmScore: number | null;
-	cover: string;
-	tags: string[];
-	note: string;
-	url?: string;
-	updatedAt?: string;
-	source?: string;
-}
-
-interface Props {
-	items: AnimeItem[];
-	updatedAt: string;
-	source: string;
-	"client:only"?: "svelte";
-}
-
-let { items, updatedAt, source }: Props = $props();
-
-type FilterKey = "all" | AnimeItem["status"];
-let activeTab = $state<FilterKey>("all");
-let keyword = $state("");
-
-const statusMeta: Record<
-	AnimeItem["status"],
-	{ label: string; dotClass: string; badgeClass: string }
-> = {
-	watching: {
-		label: "在看",
-		dotClass: "bg-emerald-500",
-		badgeClass:
-			"bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-	},
-	watched: {
-		label: "看过",
-		dotClass: "bg-[var(--primary)]",
-		badgeClass:
-			"bg-[var(--btn-regular-bg)] text-[var(--primary)] border-[var(--card-border)]",
-	},
-	wish: {
-		label: "想看",
-		dotClass: "bg-amber-500",
-		badgeClass:
-			"bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25",
-	},
-	on_hold: {
-		label: "搁置",
-		dotClass: "bg-slate-400",
-		badgeClass:
-			"bg-black/5 dark:bg-white/10 text-60 border-[var(--card-border)]",
-	},
-	dropped: {
-		label: "抛弃",
-		dotClass: "bg-rose-400",
-		badgeClass:
-			"bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25",
-	},
-};
-
-const tabs: { key: FilterKey; label: string }[] = [
-	{ key: "all", label: "全部" },
-	{ key: "watching", label: "在看" },
-	{ key: "watched", label: "看过" },
-	{ key: "wish", label: "想看" },
-	{ key: "on_hold", label: "搁置" },
-];
-
-const counts = $derived.by(() => {
-	const map: Record<FilterKey, number> = {
-		all: items.length,
-		watching: 0,
-		watched: 0,
-		wish: 0,
-		on_hold: 0,
-		dropped: 0,
-	};
-	for (const it of items) {
-		map[it.status] = (map[it.status] || 0) + 1;
+	interface AnimeItem {
+		id: string;
+		subjectId?: number;
+		title: string;
+		originalTitle?: string;
+		status: "watching" | "watched" | "wish" | "on_hold" | "dropped";
+		watched: number;
+		total: number;
+		score: number | null;
+		bgmScore: number | null;
+		cover: string;
+		tags: string[];
+		note: string;
+		url?: string;
+		updatedAt?: string;
+		source?: string;
 	}
-	return map;
-});
 
-const totalWatchedEpisodes = $derived(
-	items.reduce((sum, it) => sum + (it.watched || 0), 0),
-);
+	interface Props {
+		items: AnimeItem[];
+		updatedAt: string;
+		source: string;
+		"client:only"?: "svelte";
+	}
 
-const filtered = $derived.by(() => {
-	const q = keyword.trim().toLowerCase();
-	return items.filter((it) => {
-		if (activeTab !== "all" && it.status !== activeTab) return false;
-		if (!q) return true;
-		const hay =
-			`${it.title} ${it.originalTitle || ""} ${(it.tags || []).join(" ")} ${it.note || ""}`.toLowerCase();
-		return hay.includes(q);
+	let { items, updatedAt, source }: Props = $props();
+
+	type Status = AnimeItem["status"];
+	type Filter = "all" | Exclude<Status, "dropped">;
+
+	const tabs: { value: Filter; label: string }[] = [
+		{ value: "all", label: "全部" },
+		{ value: "watching", label: "在看" },
+		{ value: "watched", label: "看过" },
+		{ value: "wish", label: "想看" },
+		{ value: "on_hold", label: "搁置" },
+	];
+
+	const badges: Record<Status, { label: string; colors: string }> = {
+		watching: { label: "● 在看", colors: "bg-[#f5c842] text-[#1d1a24]" },
+		watched: { label: "✓ 看过", colors: "bg-[var(--bocchi-soft)] text-[var(--bocchi-ink)]" },
+		wish: { label: "♪ 想看", colors: "bg-[var(--ryo-soft)] text-[var(--ryo-ink)]" },
+		on_hold: { label: "搁置", colors: "bg-[var(--surface-2)] text-[var(--ink-muted)]" },
+		dropped: { label: "抛弃", colors: "bg-[var(--surface-2)] text-[var(--ink-muted)]" },
+	};
+
+	let filter = $state<Filter>("all");
+	let query = $state<string>("");
+	let keyword: string = $derived(query.trim().toLowerCase());
+
+	let counts: Record<Status, number> = $derived.by(() => {
+		const result: Record<Status, number> = { watching: 0, watched: 0, wish: 0, on_hold: 0, dropped: 0 };
+		for (const item of items) result[item.status]++;
+		return result;
 	});
-});
 
-function progressPct(it: AnimeItem): number {
-	if (!it.total || it.total <= 0) return it.watched > 0 ? 100 : 0;
-	return Math.min(100, Math.round((it.watched / it.total) * 100));
-}
+	let episodes: number = $derived(items.reduce((sum, item) => sum + item.watched, 0));
+	let visible: AnimeItem[] = $derived(items.filter((item) => {
+		if (filter !== "all" && item.status !== filter) return false;
+		if (!keyword) return true;
+		return [item.title, item.originalTitle ?? "", ...(item.tags || [])]
+			.some((value) => value.toLowerCase().includes(keyword));
+	}));
+
+	function progressPct(item: AnimeItem): number {
+		if (item.total <= 0) return item.status === "watched" ? 100 : 0;
+		return Math.min(100, Math.max(0, Math.round(100 * item.watched / item.total)));
+	}
 </script>
 
-<div class="flex flex-col gap-4">
-	<!-- Summary & Filter Bar -->
+{#snippet dots()}
+	<span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+{/snippet}
+
+<section class="flex flex-col gap-4" aria-label="番剧 CD 墙">
 	<div class="card-base overflow-hidden">
-		<div class="win-chrome">
-			<div class="flex items-center gap-2 min-w-0">
-				<span class="win-dots win-dots-vivid" aria-hidden="true"><span></span><span></span><span></span></span>
-				<span class="font-mono-tech text-[0.68rem] text-50 truncate">~/anime</span>
-			</div>
-			<span class="font-mono-tech text-[0.64rem] text-50 shrink-0">
-				{source} · {updatedAt}
-			</span>
+		<div class="win-chrome flex items-center gap-2 px-4 py-2 font-mono-tech text-xs text-[var(--ink-muted)]">
+			{@render dots()}
+			<span class="shrink-0">~/anime</span>
+			<span class="ml-auto min-w-0 break-words text-right">CD WALL · {source} · {updatedAt}</span>
 		</div>
 
-		<div class="p-5 md:p-6 flex flex-col gap-4">
-			<!-- Stats Strip -->
-			<div class="grid grid-cols-3 gap-2.5">
-				<div class="rounded-xl border border-[var(--card-border)] bg-black/[0.015] dark:bg-white/[0.02] px-3.5 py-2.5">
-					<div class="font-mono-tech text-[0.66rem] text-50">正在追</div>
-					<div class="font-display font-bold text-xl text-90 mt-0.5">{counts.watching}</div>
-				</div>
-				<div class="rounded-xl border border-[var(--card-border)] bg-black/[0.015] dark:bg-white/[0.02] px-3.5 py-2.5">
-					<div class="font-mono-tech text-[0.66rem] text-50">已看完</div>
-					<div class="font-display font-bold text-xl text-90 mt-0.5">{counts.watched}</div>
-				</div>
-				<div class="rounded-xl border border-[var(--card-border)] bg-black/[0.015] dark:bg-white/[0.02] px-3.5 py-2.5">
-					<div class="font-mono-tech text-[0.66rem] text-50">累计集数</div>
-					<div class="font-display font-bold text-xl text-90 mt-0.5">{totalWatchedEpisodes}</div>
-				</div>
-			</div>
+		<div class="flex flex-col gap-4 p-4">
+			<dl class="grid grid-cols-3 divide-x divide-[var(--card-border)] rounded-md border border-[var(--card-border)] bg-[var(--surface-2)] text-center">
+				{#each [["正在追", counts.watching], ["已看完", counts.watched], ["累计集数", episodes]] as [label, value]}
+					<div class="py-3">
+						<dt class="text-xs text-[var(--ink-muted)]">{label}</dt>
+						<dd class="mt-1 font-mono-tech text-2xl font-bold leading-none tabular-nums text-[var(--ink)]">{value}</dd>
+					</div>
+				{/each}
+			</dl>
 
-			<!-- Filter Tabs + Search -->
-			<div class="flex flex-wrap items-center justify-between gap-2.5">
-				<div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="追番状态筛选">
-					{#each tabs as tab}
-						{#if tab.key === "all" || counts[tab.key] > 0}
+			<div class="flex flex-wrap items-center gap-3">
+				<div role="group" aria-label="观看状态" class="flex flex-wrap gap-2">
+					{#each tabs as tab (tab.value)}
+						{#if tab.value === "all" || counts[tab.value] > 0}
 							<button
 								type="button"
-								role="tab"
-								aria-selected={activeTab === tab.key}
-								onclick={() => (activeTab = tab.key)}
-								class={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer border ${
-									activeTab === tab.key
-										? "bg-[var(--primary)] text-white border-transparent shadow-sm"
-										: "bg-black/[0.02] dark:bg-white/[0.03] text-75 border-[var(--card-border)] hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
-								}`}
-							>
-								<span>{tab.label}</span>
-								<span class={`ml-1 font-mono-tech text-[0.66rem] ${activeTab === tab.key ? "opacity-85" : "opacity-55"}`}>
-									{counts[tab.key]}
-								</span>
-							</button>
+								aria-pressed={filter === tab.value}
+								onclick={() => filter = tab.value}
+								class="rounded-md border px-3 py-1.5 text-sm {filter === tab.value
+									? 'bg-[#f5c842] text-[#1d1a24] font-semibold border-[#1d1a24]'
+									: 'bg-[var(--surface-2)] text-[var(--ink)] border-[var(--card-border)] hover:border-[var(--nijika)]'}"
+							>{tab.label}</button>
 						{/if}
 					{/each}
 				</div>
 
 				<input
 					type="search"
-					bind:value={keyword}
+					bind:value={query}
+					aria-label="筛选番名或标签"
 					placeholder="筛选番名或标签..."
-					class="w-full sm:w-48 rounded-xl border border-[var(--card-border)] bg-black/[0.02] dark:bg-white/[0.04] px-3 py-1.5 text-xs text-90 placeholder:text-50 focus:outline-none focus:border-[var(--primary)]/60 transition"
+					class="min-w-0 w-full rounded-md border border-[var(--card-border)] bg-[var(--surface-2)] px-3 py-1.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] sm:ml-auto sm:w-56"
 				/>
 			</div>
 		</div>
 	</div>
 
-	<!-- Anime Grid -->
-	{#if filtered.length === 0}
-		<div class="card-base p-8 text-center text-sm text-50">
-			没有找到匹配的番剧记录。
-		</div>
-	{:else}
-		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-			{#each filtered as item (item.id)}
-				{@const meta = statusMeta[item.status]}
-				{@const pct = progressPct(item)}
-				<article class="card-base overflow-hidden flex flex-row p-3.5 gap-3.5 hover:border-[var(--primary)]/40 transition group">
-					<!-- Cover -->
-					<a
-						href={item.url || "#"}
-						target={item.url ? "_blank" : undefined}
-						rel={item.url ? "noopener noreferrer" : undefined}
-						class="shrink-0 w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden bg-black/5 dark:bg-white/5 ring-1 ring-black/5 dark:ring-white/10 block"
-					>
-						{#if item.cover}
-							<img
-								src={item.cover}
-								alt={item.title}
-								loading="lazy"
-								referrerpolicy="no-referrer"
-								class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-							/>
-						{/if}
-					</a>
+	<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+		{#each visible as it, idx (it.id)}
+			<article class="card-base group flex flex-col justify-between overflow-hidden">
+				<div class="win-chrome flex items-center gap-2 px-4 py-2 font-mono-tech text-xs text-[var(--ink-muted)]">
+					{@render dots()}
+					<span>DISC {String(idx + 1).padStart(2, "0")}</span>
+					<span class="ml-auto rounded-full border border-[var(--card-border)] px-2 py-0.5 font-semibold {badges[it.status].colors}">
+						{badges[it.status].label}
+					</span>
+				</div>
 
-					<!-- Info -->
-					<div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
-						<div>
-							<div class="flex items-start justify-between gap-2">
-								<a
-									href={item.url || "#"}
-									target={item.url ? "_blank" : undefined}
-									rel={item.url ? "noopener noreferrer" : undefined}
-									class="font-display font-bold text-[0.98rem] leading-snug text-90 hover:text-[var(--primary)] transition line-clamp-2"
-								>
-									{item.title}
-								</a>
-								<span class={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[0.66rem] font-medium border ${meta.badgeClass}`}>
-									<span class={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`}></span>
-									{meta.label}
-								</span>
-							</div>
-
-							{#if item.originalTitle && item.originalTitle !== item.title}
-								<div class="text-[0.72rem] text-50 truncate mt-0.5">{item.originalTitle}</div>
-							{/if}
-
-							<!-- Scores -->
-							<div class="flex flex-wrap items-center gap-2 mt-2 font-mono-tech text-[0.68rem]">
-								{#if item.score}
-									<span class="px-1.5 py-0.5 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-300">
-										自评 {item.score}
-									</span>
-								{/if}
-								{#if item.bgmScore}
-									<span class="px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-60">
-										Bangumi {item.bgmScore}
-									</span>
-								{/if}
-								{#if item.updatedAt}
-									<span class="text-50">{item.updatedAt}</span>
-								{/if}
-							</div>
-
-							{#if item.note}
-								<p class="text-xs text-75 leading-relaxed mt-2 line-clamp-2">{item.note}</p>
-							{/if}
-						</div>
-
-						<!-- Bottom progress + tags -->
-						<div class="flex flex-col gap-2">
-							{#if item.tags && item.tags.length > 0}
-								<div class="flex flex-wrap gap-1">
-									{#each item.tags.slice(0, 4) as tag}
-										<span class="px-1.5 py-0.5 rounded-md text-[0.65rem] bg-black/[0.03] dark:bg-white/[0.05] text-60">
-											#{tag}
-										</span>
-									{/each}
-								</div>
-							{/if}
-
-							<div>
-								<div class="flex items-center justify-between font-mono-tech text-[0.66rem] text-50 mb-1">
-									<span>进度 {item.watched} / {item.total || "?"} 话</span>
-									<span>{pct}%</span>
-								</div>
-								<div class="h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
-									<div
-										class="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
-										style={`width: ${pct}%`}
-									></div>
-								</div>
-							</div>
-						</div>
+				<div class="p-4 flex gap-4 items-start flex-1">
+					<div class="cd-case shrink-0 w-[92px] sm:w-[100px] aspect-[3/4] relative mr-2">
+						<span class="cd-disc" aria-hidden="true"></span>
+						<img src={it.cover} alt={it.title} loading={idx < 6 ? "eager" : "lazy"} decoding="async" class="w-full h-full object-cover rounded-[4px] border border-[var(--card-border)] relative z-10" />
 					</div>
-				</article>
-			{/each}
-		</div>
-	{/if}
-</div>
+
+					<div class="min-w-0 flex-1 flex flex-col gap-1.5">
+						<h3 class="font-display font-bold text-base text-[var(--ink)] line-clamp-2">
+							{#if it.url}
+								<a href={it.url} class="hover:text-[var(--nijika-ink)]">{it.title}</a>
+							{:else}
+								{it.title}
+							{/if}
+						</h3>
+						{#if it.originalTitle}
+							<p class="text-xs text-[var(--ink-muted)] truncate">{it.originalTitle}</p>
+						{/if}
+						<div class="flex flex-wrap items-center gap-1">
+							{#if it.bgmScore}
+								<span class="inline-flex items-center gap-1 rounded-[5px] px-1.5 py-0.5 font-mono-tech text-[0.7rem] font-semibold bg-[var(--nijika-soft)] text-[var(--nijika-ink)] border border-[var(--card-border)]">★ BGM {it.bgmScore}</span>
+							{/if}
+							{#if it.score}
+								<span class="inline-flex items-center gap-1 rounded-[5px] px-1.5 py-0.5 font-mono-tech text-[0.7rem] font-semibold bg-[var(--bocchi-soft)] text-[var(--bocchi-ink)] border border-[var(--card-border)]">我的 {it.score}</span>
+							{/if}
+							{#each (it.tags || []).slice(0, 3) as tag}
+								<span class="rounded-[5px] px-1.5 py-0.5 font-mono-tech text-[0.68rem] bg-[var(--surface-2)] text-[var(--ink)] border border-[var(--card-border)]">#{tag}</span>
+							{/each}
+						</div>
+						{#if it.note}
+							<p class="text-xs leading-relaxed text-[var(--ink-muted)] line-clamp-2 mt-0.5">{it.note}</p>
+						{/if}
+					</div>
+				</div>
+
+				<footer class="px-4 py-3 border-t border-dashed border-[var(--line-divider)] bg-[var(--surface-2)]/40">
+					<div class="mb-1.5 flex justify-between font-mono-tech text-[0.7rem] text-[var(--ink-muted)]">
+						<span>EP {it.watched} / {it.total || "?"}</span>
+						<span>{progressPct(it)}%</span>
+					</div>
+					<div aria-hidden="true" class="h-2 w-full rounded-full bg-[var(--surface-2)] border border-[var(--card-border)] overflow-hidden">
+						<div class="h-full rounded-full bg-[#f5c842]" style:width={`${progressPct(it)}%`}></div>
+					</div>
+				</footer>
+			</article>
+		{:else}
+			<p class="card-base p-6 text-center text-sm text-[var(--ink-muted)] md:col-span-2">没有符合条件的番剧。</p>
+		{/each}
+	</div>
+</section>
+
+<style>
+	.chrome-dots {
+		display: inline-flex;
+		flex-shrink: 0;
+		gap: 5px;
+	}
+
+	.chrome-dots i {
+		width: 8.5px;
+		height: 8.5px;
+		border-radius: 50%;
+		background: #f5c842;
+	}
+
+	.chrome-dots i:first-child { background: #f28cb8; }
+	.chrome-dots i:nth-child(3) { background: #6f8fe0; }
+	.chrome-dots i:last-child { background: #ec5f5a; }
+
+	.cd-case {
+		isolation: isolate;
+	}
+
+	.cd-disc {
+		position: absolute;
+		top: 50%;
+		right: -3px;
+		width: 96%;
+		aspect-ratio: 1;
+		border: 1px solid #898591;
+		border-radius: 50%;
+		background:
+			repeating-radial-gradient(circle, transparent 0 3px, #403c501a 3px 4px),
+			conic-gradient(from 28deg, #b1adbf, #f8df97, #d9edf0, #a5a2af, #efd7e6, #b1adbf);
+		transform: translateY(-50%);
+		transition: transform 220ms ease-out;
+	}
+
+	.group:hover .cd-disc,
+	.group:focus-within .cd-disc {
+		transform: translate(14px, -50%);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cd-disc { transition: none; }
+	}
+</style>

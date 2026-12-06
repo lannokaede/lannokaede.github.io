@@ -23,7 +23,7 @@ type AnimeItem = {
 
 const items = animeData.items as AnimeItem[];
 ---
-<MainGridLayout title="追番" description="从本地 Animeko (Ani) 同步的追番记录与番剧清单。">
+<MainGridLayout title="追番" description="从本地 Animeko (Ani) 同步的追番记录与番剧清单。" accent="nijika">
 	<AnimeWall
 		client:only="svelte"
 		items={items}

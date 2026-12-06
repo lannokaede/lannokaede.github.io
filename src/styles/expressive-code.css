@@ -1,9 +1,46 @@
+/* Live House Terminal Window Frame for Expressive Code */
 .expressive-code {
-    .frame {
-        @apply !shadow-none;
-    }
+    margin-block: 1.25rem;
+}
 
-    .title {
-        font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    }
+.expressive-code .frame {
+    border: 1px solid var(--card-border) !important;
+    border-radius: var(--radius-large) !important;
+    box-shadow: 4px 4px 0 var(--shadow-color) !important;
+    overflow: hidden !important;
+    background: var(--codeblock-bg) !important;
+}
+
+.expressive-code .frame .header {
+    background: var(--codeblock-topbar-bg) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    position: relative;
+    padding-left: 4.5rem !important;
+    min-height: 2.15rem;
+}
+
+.expressive-code .frame .header::before {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #f28cb8;
+    box-shadow:
+        14px 0 0 #f5c842,
+        28px 0 0 #6f8fe0,
+        42px 0 0 #ec5f5a;
+}
+
+.expressive-code .title {
+    font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.74rem !important;
+    color: #a39db3 !important;
+}
+
+.expressive-code pre {
+    background: var(--codeblock-bg) !important;
 }

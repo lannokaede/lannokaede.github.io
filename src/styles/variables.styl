@@ -1,18 +1,16 @@
-/* utils */
+/* Live House — STARRY Tour Poster × Terminal Console Tokens */
 white(a)
   rgba(255, 255, 255, a)
 
 black(a)
   rgba(0, 0, 0, a)
 
-rainbow-light = linear-gradient(to right, oklch(0.80 0.10 0), oklch(0.80 0.10 30), oklch(0.80 0.10 60), oklch(0.80 0.10 90), oklch(0.80 0.10 120), oklch(0.80 0.10 150), oklch(0.80 0.10 180), oklch(0.80 0.10 210), oklch(0.80 0.10 240), oklch(0.80 0.10 270), oklch(0.80 0.10 300), oklch(0.80 0.10 330), oklch(0.80 0.10 360))
-rainbow-dark = linear-gradient(to right, oklch(0.70 0.10 0), oklch(0.70 0.10 30), oklch(0.70 0.10 60), oklch(0.70 0.10 90), oklch(0.70 0.10 120), oklch(0.70 0.10 150), oklch(0.70 0.10 180), oklch(0.70 0.10 210), oklch(0.70 0.10 240), oklch(0.70 0.10 270), oklch(0.70 0.10 300), oklch(0.70 0.10 330), oklch(0.70 0.10 360))
-
 :root
-  --radius-large 1.125rem
-  --content-delay 150ms
+  --radius-large 10px
+  --radius-sm 6px
+  --content-delay 120ms
 
-/* An util to define variables that vary with light and dark mode */
+/* Light (index 0) and Dark (index 1) tokens */
 define(vars)
   :root
     for key, value in vars
@@ -23,81 +21,134 @@ define(vars)
         {key}: value[1]
 
 define({
-  --primary: oklch(0.62 0.16 var(--hue)) oklch(0.76 0.15 var(--hue))
-  --page-bg: oklch(0.965 0.008 var(--hue)) oklch(0.135 0.016 var(--hue))
-  --card-bg: unquote("rgba(255, 255, 255, 0.86)") unquote("oklch(0.195 0.018 var(--hue) / 0.84)")
-  --card-border: unquote("rgba(15, 23, 42, 0.075)") unquote("rgba(255, 255, 255, 0.085)")
-  --card-highlight: unquote("inset 0 1px 0 rgba(255, 255, 255, 0.85)") unquote("inset 0 1px 0 rgba(255, 255, 255, 0.07)")
-  --card-shadow: unquote("0 8px 30px -8px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)") unquote("0 12px 32px -8px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25)")
-  --card-shadow-hover: unquote("0 18px 42px -12px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06)") unquote("0 20px 44px -10px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.3)")
-  --dot-grid-color: unquote("rgba(15, 23, 42, 0.045)") unquote("rgba(255, 255, 255, 0.045)")
+  /* Core Neutral Surfaces: Warm Poster Paper (Light) vs Live House Stage (Dark) */
+  --bg: unquote("#f6f1e8") unquote("#15131c")
+  --page-bg: unquote("#f6f1e8") unquote("#15131c")
+  --surface: unquote("#fffdf8") unquote("#1e1b27")
+  --surface-2: unquote("#efe8db") unquote("#272334")
+  --card-bg: unquote("#fffdf8") unquote("#1e1b27")
+  --float-panel-bg: unquote("#fffdf8") unquote("#1e1b27")
 
-  --btn-content: oklch(0.55 0.12 var(--hue)) oklch(0.75 0.1 var(--hue))
+  --ink: unquote("#1d1a24") unquote("#ece8f2")
+  --ink-muted: unquote("#655f73") unquote("#a39db3")
+  --deep-text: unquote("#1d1a24") unquote("#ece8f2")
 
-  --btn-regular-bg: oklch(0.95 0.025 var(--hue)) oklch(0.33 0.035 var(--hue))
-  --btn-regular-bg-hover: oklch(0.9 0.05 var(--hue)) oklch(0.38 0.04 var(--hue))
-  --btn-regular-bg-active: oklch(0.85 0.08 var(--hue)) oklch(0.43 0.045 var(--hue))
+  --line: unquote("rgba(29, 26, 36, 0.12)") unquote("rgba(255, 255, 255, 0.09)")
+  --card-border: unquote("rgba(29, 26, 36, 0.13)") unquote("rgba(255, 255, 255, 0.1)")
+  --line-divider: unquote("rgba(29, 26, 36, 0.12)") unquote("rgba(255, 255, 255, 0.1)")
+  --line-color: unquote("rgba(29, 26, 36, 0.16)") unquote("rgba(255, 255, 255, 0.14)")
+  --meta-divider: unquote("rgba(29, 26, 36, 0.24)") unquote("rgba(255, 255, 255, 0.24)")
 
-  --btn-plain-bg-hover: oklch(0.95 0.025 var(--hue)) oklch(0.30 0.035 var(--hue))
-  --btn-plain-bg-active: oklch(0.98 0.01 var(--hue)) oklch(0.27 0.025 var(--hue))
+  --shadow-color: unquote("#dfd6c5") unquote("#0d0b12")
+  --card-shadow: unquote("4px 4px 0 #dfd6c5") unquote("4px 4px 0 #0d0b12")
+  --card-shadow-hover: unquote("6px 6px 0 #d64f8a") unquote("6px 6px 0 #f28cb8")
+  --card-highlight: unquote("inset 0 0 0 transparent") unquote("inset 0 0 0 transparent")
+  --poster-mat: unquote("#ffffff") unquote("#f3ede2")
+  --dot-grid-color: unquote("rgba(29, 26, 36, 0.045)") unquote("rgba(255, 255, 255, 0.04)")
 
-  --btn-card-bg-hover: oklch(0.98 0.005 var(--hue)) oklch(0.3 0.03 var(--hue))
-  --btn-card-bg-active: oklch(0.9 0.03 var(--hue)) oklch(0.35 0.035 var(--hue))
+  /* Kessoku Band Member Accents */
+  --bocchi: unquote("#d64f8a") unquote("#f28cb8")
+  --bocchi-soft: unquote("#fde4ef") unquote("rgba(242, 140, 184, 0.15)")
+  --bocchi-ink: unquote("#a82d63") unquote("#f6a6c9")
+
+  --nijika: unquote("#f5c842") unquote("#f5c842")
+  --nijika-soft: unquote("#fdf3cf") unquote("rgba(245, 200, 66, 0.16)")
+  --nijika-ink: unquote("#7a5b00") unquote("#f5c842")
+
+  --ryo: unquote("#4c6ec9") unquote("#6f8fe0")
+  --ryo-soft: unquote("#e3e9fb") unquote("rgba(111, 143, 224, 0.16)")
+  --ryo-ink: unquote("#2b4a9e") unquote("#8ba8f0")
+
+  --kita: unquote("#d94641") unquote("#ec5f5a")
+  --kita-soft: unquote("#fde2e1") unquote("rgba(236, 95, 90, 0.16)")
+  --kita-ink: unquote("#b02824") unquote("#f47c78")
+
+  /* Primary & Page Accent Defaults (Bocchi Pink) */
+  --primary: var(--bocchi) var(--bocchi)
+  --page-accent: var(--bocchi) var(--bocchi)
+  --page-accent-soft: var(--bocchi-soft) var(--bocchi-soft)
+  --page-accent-ink: var(--bocchi-ink) var(--bocchi-ink)
+
+  /* Interactive Controls */
+  --btn-content: var(--bocchi-ink) var(--bocchi-ink)
+  --btn-regular-bg: unquote("#efe8db") unquote("#272334")
+  --btn-regular-bg-hover: unquote("#e6dccb") unquote("#322d42")
+  --btn-regular-bg-active: unquote("#dbd0bc") unquote("#3d3750")
+
+  --btn-plain-bg-hover: unquote("rgba(29, 26, 36, 0.055)") unquote("rgba(255, 255, 255, 0.07)")
+  --btn-plain-bg-active: unquote("rgba(29, 26, 36, 0.09)") unquote("rgba(255, 255, 255, 0.11)")
+
+  --btn-card-bg-hover: unquote("#f6f1e8") unquote("#272334")
+  --btn-card-bg-active: unquote("#efe8db") unquote("#312c40")
 
   --enter-btn-bg: var(--btn-regular-bg)
   --enter-btn-bg-hover: var(--btn-regular-bg-hover)
   --enter-btn-bg-active: var(--btn-regular-bg-active)
 
-  --deep-text: oklch(0.25 0.02 var(--hue))
+  --title-active: var(--page-accent) var(--page-accent)
 
-  --title-active: oklch(0.6 0.1 var(--hue))
+  /* Code & Inline Code */
+  --inline-code-bg: var(--ryo-soft) var(--ryo-soft)
+  --inline-code-color: var(--ryo-ink) var(--ryo-ink)
+  --selection-bg: unquote("rgba(214, 79, 138, 0.2)") unquote("rgba(242, 140, 184, 0.28)")
+  --codeblock-selection: unquote("rgba(111, 143, 224, 0.3)") unquote("rgba(111, 143, 224, 0.32)")
+  --codeblock-bg: unquote("#201d2b") unquote("#221e2e")
+  --codeblock-topbar-bg: unquote("#181520") unquote("#181520")
 
-  --line-divider: black(0.08) white(0.08)
+  --license-block-bg: unquote("#efe8db") unquote("#272334")
 
-  --line-color: black(0.1) white(0.1)
-  --meta-divider: black(0.2) white(0.2)
+  --link-underline: unquote("rgba(214, 79, 138, 0.35)") unquote("rgba(242, 140, 184, 0.4)")
+  --link-hover: var(--bocchi) var(--bocchi)
+  --link-active: var(--bocchi-ink) var(--bocchi-ink)
 
-  --inline-code-bg: var(--btn-regular-bg)
-  --inline-code-color: var(--btn-content)
-  --selection-bg: oklch(0.90 0.05 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --codeblock-selection: oklch(0.40 0.08 var(--hue))
-  --codeblock-bg: oklch(0.17 0.015 var(--hue)) oklch(0.17 0.015 var(--hue))
-  --codeblock-topbar-bg: oklch(0.3 0.02 var(--hue)) oklch(0.12 0.015 var(--hue))
-
-  --license-block-bg: black(0.03) var(--codeblock-bg)
-
-  --link-underline: oklch(0.93 0.04 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --link-hover: oklch(0.95 0.025 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --link-active: oklch(0.90 0.05 var(--hue)) oklch(0.35 0.07 var(--hue))
-
-  --float-panel-bg: white oklch(0.19 0.015 var(--hue))
-
-  --scrollbar-bg-light: black(0.4)
-  --scrollbar-bg-hover-light: black(0.5)
+  /* Scrollbars */
+  --scrollbar-bg-light: black(0.28)
+  --scrollbar-bg-hover-light: black(0.45)
   --scrollbar-bg-active-light: black(0.6)
 
-  --scrollbar-bg-dark: white(0.4)
-  --scrollbar-bg-hover-dark: white(0.5)
-  --scrollbar-bg-active-dark: white(0.6)
+  --scrollbar-bg-dark: white(0.26)
+  --scrollbar-bg-hover-dark: white(0.42)
+  --scrollbar-bg-active-dark: white(0.58)
 
   --scrollbar-bg: var(--scrollbar-bg-light) var(--scrollbar-bg-dark)
   --scrollbar-bg-hover: var(--scrollbar-bg-hover-light) var(--scrollbar-bg-hover-dark)
   --scrollbar-bg-active: var(--scrollbar-bg-active-light) var(--scrollbar-bg-active-dark)
 
-  --color-selection-bar: rainbow-light rainbow-dark
-
   --display-light-icon: 1 0
   --display-dark-icon: 0 1
 
-  --admonitions-color-tip: oklch(0.7 0.14 180) oklch(0.75 0.14 180)
-  --admonitions-color-note: oklch(0.7 0.14 250) oklch(0.75 0.14 250)
-  --admonitions-color-important: oklch(0.7 0.14 310) oklch(0.75 0.14 310)
-  --admonitions-color-warning: oklch(0.7 0.14 60) oklch(0.75 0.14 60)
-  --admonitions-color-caution: oklch(0.6 0.2 25) oklch(0.65 0.2 25)
+  /* Admonitions mapped to Kessoku palette */
+  --admonitions-color-tip: var(--bocchi) var(--bocchi)
+  --admonitions-color-note: var(--ryo) var(--ryo)
+  --admonitions-color-important: var(--bocchi) var(--bocchi)
+  --admonitions-color-warning: var(--nijika) var(--nijika)
+  --admonitions-color-caution: var(--kita) var(--kita)
 
-  --toc-badge-bg: oklch(0.89 0.050 var(--hue)) var(--btn-regular-bg)
-  --toc-btn-hover: oklch(0.926 0.015 var(--hue)) oklch(0.22 0.02 var(--hue))
-  --toc-btn-active: oklch(0.90 0.015 var(--hue)) oklch(0.25 0.02 var(--hue))
+  /* TOC */
+  --toc-badge-bg: var(--surface-2) var(--surface-2)
+  --toc-btn-hover: var(--page-accent-soft) var(--page-accent-soft)
+  --toc-btn-active: var(--page-accent-soft) var(--page-accent-soft)
   --toc-width: calc((100vw - var(--page-width)) / 2 - 1rem)
-  --toc-item-active: oklch(0.70 0.13 var(--hue)) oklch(0.35 0.07 var(--hue))
+  --toc-item-active: var(--page-accent) var(--page-accent)
 })
+
+/* Page-level single-member accent switcher */
+[data-accent="ryo"]
+  --page-accent: var(--ryo)
+  --page-accent-soft: var(--ryo-soft)
+  --page-accent-ink: var(--ryo-ink)
+
+[data-accent="nijika"]
+  --page-accent: var(--nijika)
+  --page-accent-soft: var(--nijika-soft)
+  --page-accent-ink: var(--nijika-ink)
+
+[data-accent="kita"]
+  --page-accent: var(--kita)
+  --page-accent-soft: var(--kita-soft)
+  --page-accent-ink: var(--kita-ink)
+
+[data-accent="bocchi"]
+  --page-accent: var(--bocchi)
+  --page-accent-soft: var(--bocchi-soft)
+  --page-accent-ink: var(--bocchi-ink)

@@ -54,16 +54,16 @@ const techStack = [
 	"LibreChat",
 ];
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description="电子科大软件工程在读，平时写 Go 后端、本地 Agent 工具与自建服务排坑记录。">
+<MainGridLayout title={i18n(I18nKey.about)} description="电子科大软件工程在读，平时写 Go 后端、本地 Agent 工具与自建服务排坑记录。" accent="bocchi">
     <div class="flex flex-col gap-4 w-full">
-        <!-- Intro & Credits Window -->
+        <!-- Band Member Profile Window -->
         <div class="card-base z-10 overflow-hidden relative w-full">
             <div class="win-chrome">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="win-dots win-dots-vivid" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <span class="font-mono-tech text-[0.68rem] text-50 truncate">~/about.md</span>
+                    <span class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                    <span class="font-mono-tech text-[0.68rem] text-[var(--ink-muted)] truncate">~/member-profile.md</span>
                 </div>
-                <span class="font-mono-tech text-[0.65rem] text-50 shrink-0">README</span>
+                <span class="font-mono-tech text-[0.65rem] text-[var(--bocchi-ink)] font-semibold shrink-0">MEMBER PROFILE · README</span>
             </div>
             <div class="px-6 md:px-9 py-6 md:py-7">
                 <Markdown class="mt-1" searchable={false}>
@@ -72,36 +72,36 @@ const techStack = [
             </div>
         </div>
 
-        <!-- Active Projects Bento Window -->
+        <!-- Discography / Projects Window -->
         <div class="card-base z-10 overflow-hidden relative w-full">
             <div class="win-chrome">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="win-dots text-50" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <span class="font-mono-tech text-[0.68rem] text-50 truncate">~/projects</span>
+                    <span class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                    <span class="font-mono-tech text-[0.68rem] text-[var(--ink-muted)] truncate">~/discography</span>
                 </div>
-                <span class="font-mono-tech text-[0.64rem] text-50 shrink-0">{activeProjects.length} REPOS / LOGS</span>
+                <span class="font-mono-tech text-[0.64rem] text-[var(--ink-muted)] shrink-0">DISCOGRAPHY · {activeProjects.length} RELEASES</span>
             </div>
             <div class="p-5 md:p-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {activeProjects.map((proj) => (
+                    {activeProjects.map((proj, idx) => (
                         <a
                             href={proj.href}
-                            class="group rounded-xl border border-[var(--card-border)] bg-black/[0.015] dark:bg-white/[0.02] hover:border-[var(--primary)]/50 hover:bg-[var(--btn-plain-bg-hover)] p-4 transition flex flex-col justify-between gap-2.5"
+                            class="group rounded-[8px] border border-[var(--card-border)] bg-[var(--surface-2)]/50 hover:border-[var(--bocchi)] p-4 transition flex flex-col justify-between gap-2.5"
                         >
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <span class="font-display font-bold text-base text-90 group-hover:text-[var(--primary)] transition">
-                                        {proj.name}
+                                    <span class="font-display font-bold text-base text-[var(--ink)] group-hover:text-[var(--bocchi-ink)] transition">
+                                        {String(idx + 1).padStart(2, "0")}. {proj.name}
                                     </span>
-                                    <span class="font-mono-tech text-[0.65rem] px-2 py-0.5 rounded-md bg-[var(--btn-regular-bg)] text-[var(--btn-content)] shrink-0">
+                                    <span class="font-mono-tech text-[0.65rem] px-2 py-0.5 rounded-[5px] bg-[var(--bocchi-soft)] text-[var(--bocchi-ink)] border border-[var(--card-border)] shrink-0">
                                         {proj.badge}
                                     </span>
                                 </div>
-                                <p class="text-xs md:text-[0.84rem] text-75 leading-relaxed">
+                                <p class="text-xs md:text-[0.84rem] text-[var(--ink-muted)] leading-relaxed">
                                     {proj.desc}
                                 </p>
                             </div>
-                            <div class="inline-flex items-center gap-1 font-mono-tech text-[0.7rem] text-[var(--primary)]">
+                            <div class="inline-flex items-center gap-1 font-mono-tech text-[0.7rem] font-semibold text-[var(--bocchi-ink)]">
                                 <span>查看记录</span>
                                 <Icon name="material-symbols:arrow-forward-rounded" class="text-sm transition-transform group-hover:translate-x-0.5" />
                             </div>

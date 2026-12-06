@@ -12,8 +12,8 @@ export const siteConfig: SiteConfig = {
 	subtitle: "Go 后端、Agent 与服务器记录",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
-		hue: 245,
-		fixed: false, // Hide the theme color picker for visitors
+		hue: 340,
+		fixed: true, // Lock curated Live House Kessoku Band palette
 	},
 	banner: {
 		enable: true,

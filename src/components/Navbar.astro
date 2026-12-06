@@ -23,24 +23,28 @@ let links: NavBarLink[] = navBarConfig.links.map(
 <div id="navbar" class="z-50 onload-animation pt-2.5 md:pt-3 px-2 md:px-0">
     <div class:list={[
         className,
-        "card-base navbar-glass !overflow-visible max-w-[var(--page-width)] h-[4.15rem] !rounded-2xl mx-auto flex items-center justify-between px-3 md:px-4"]}>
-        <a href={url('/')} aria-label={siteConfig.title} class="group btn-plain rounded-xl h-10 min-w-0 gap-2.5 px-2 sm:px-3 font-bold !text-90 hover:!text-[var(--primary)]">
+        "card-base navbar-glass !overflow-visible max-w-[var(--page-width)] h-[4rem] !rounded-[10px] mx-auto flex items-center justify-between px-3 md:px-4"]}>
+        <a href={url('/')} aria-label={siteConfig.title} class="group btn-plain rounded-[8px] h-10 min-w-0 gap-2 px-1.5 sm:px-2.5 font-bold !text-90 hover:!text-[var(--bocchi-ink)]">
             <img src={url('/favicon/avatar-128.png')} alt={siteConfig.title} width="28" height="28"
-                 class="shrink-0 w-7 h-7 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/15 shadow-sm transition-transform duration-300 group-hover:scale-105" />
-            <span class="truncate font-display tracking-[-0.01em] text-[1.02rem]">{siteConfig.title}</span>
+                 class="shrink-0 w-7 h-7 rounded-full object-cover ring-2 ring-[var(--bocchi)] transition-transform duration-200 group-hover:scale-105" />
+            <span class="hidden sm:inline font-display tracking-[-0.01em] text-[1rem] whitespace-nowrap">{siteConfig.title}</span>
+            <span class="sm:hidden font-display tracking-[-0.01em] text-[0.95rem] whitespace-nowrap">lannokaede</span>
         </a>
         <nav id="primary-nav" aria-label="站点导航" class="relative hidden md:flex items-center gap-0.5 lg:gap-1">
             <span id="nav-hover-pill" aria-hidden="true"
-                  class="pointer-events-none absolute left-0 top-0 h-9 rounded-xl opacity-0 bg-[var(--btn-regular-bg)] border border-[var(--card-border)]"></span>
+                  class="pointer-events-none absolute left-0 top-0 h-9 rounded-[6px] opacity-0 bg-[var(--bocchi-soft)] border border-[var(--card-border)]"></span>
             {links.map((l) => {
                 return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
                           data-nav-path={l.external ? undefined : url(l.url)}
-                          class="relative z-10 btn-plain !bg-transparent hover:!bg-transparent rounded-xl h-9 text-[0.88rem] lg:text-[0.92rem] font-medium px-2.5 lg:px-3 whitespace-nowrap aria-[current=page]:!text-[var(--primary)] aria-[current=page]:font-semibold"
+                          class="nav-pick-wrap relative z-10 btn-plain !bg-transparent hover:!bg-transparent rounded-[6px] h-9 text-[0.88rem] lg:text-[0.92rem] font-medium px-2.5 lg:px-3 whitespace-nowrap aria-[current=page]:!text-[var(--bocchi-ink)] aria-[current=page]:font-semibold"
                 >
                     <div class="flex items-center">
                         {l.name}
                         {l.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
                     </div>
+                    <svg class="pick-indicator" viewBox="0 0 12 13" fill="currentColor" aria-hidden="true">
+                        <path d="M6 0.5C9 0.5 11.5 1.8 11.5 4.6C11.5 7.6 7.6 12.5 6 12.5C4.4 12.5 0.5 7.6 0.5 4.6C0.5 1.8 3 0.5 6 0.5Z" />
+                    </svg>
                 </a>;
             })}
         </nav>

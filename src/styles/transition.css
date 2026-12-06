@@ -1,56 +1,66 @@
-/* Native cross-document View Transitions */
+/* Native cross-document View Transitions — STARRY stage spotlight sweep */
 @view-transition {
     navigation: auto;
+}
+
+@keyframes stage-spotlight-in {
+    0% {
+        opacity: 0.72;
+        filter: drop-shadow(-18px 0 24px rgba(242, 140, 184, 0.35));
+    }
+    100% {
+        opacity: 1;
+        filter: none;
+    }
+}
+
+::view-transition-old(root) {
+    animation: 220ms ease-out both fade-out-soft;
+}
+
+::view-transition-new(root) {
+    animation: 340ms cubic-bezier(0.22, 1, 0.36, 1) both stage-spotlight-in;
+}
+
+@keyframes fade-out-soft {
+    from { opacity: 1; }
+    to { opacity: 0.25; }
 }
 
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
-        transform: translateY(1rem) scale(0.988);
+        transform: translateY(0.75rem);
         opacity: 0;
     }
     100% {
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
         opacity: 1;
     }
 }
 
-/* Main components */
 .onload-animation {
     opacity: 0;
-    animation: 460ms cubic-bezier(0.22, 1, 0.36, 1) fade-in-up;
+    animation: 340ms cubic-bezier(0.22, 1, 0.36, 1) fade-in-up;
     animation-fill-mode: forwards;
 }
-#navbar {
-    animation-delay: 0ms
-}
-#sidebar {
-    animation-delay: 100ms
-}
-#swup-container {
-    outline: none;
-}
-#content-wrapper {
-    animation-delay: var(--content-delay);
-}
-.footer {
-    animation-delay: 250ms;
-}
-#banner-credit {
-    animation-delay: 400ms;
-}
 
-/* Post content */
-#post-container :nth-child(1) { animation-delay: calc(var(--content-delay) + 0ms) }
-#post-container :nth-child(2) { animation-delay: calc(var(--content-delay) + 50ms) }
-#post-container :nth-child(3) { animation-delay: calc(var(--content-delay) + 100ms) }
-#post-container :nth-child(4) { animation-delay: calc(var(--content-delay) + 175ms) }
-#post-container :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms) }
-#post-container :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms) }
+#navbar { animation-delay: 0ms; }
+#sidebar { animation-delay: 60ms; }
+#content-wrapper { animation-delay: var(--content-delay); }
+.footer { animation-delay: 180ms; }
+#banner-credit { animation-delay: 240ms; }
 
-html.reduce-motion .post-card:hover {
+#post-container :nth-child(1) { animation-delay: calc(var(--content-delay) + 0ms); }
+#post-container :nth-child(2) { animation-delay: calc(var(--content-delay) + 40ms); }
+#post-container :nth-child(3) { animation-delay: calc(var(--content-delay) + 80ms); }
+#post-container :nth-child(4) { animation-delay: calc(var(--content-delay) + 120ms); }
+
+html.reduce-motion .post-card:hover,
+html.reduce-motion .ticket-card:hover {
     transform: none !important;
 }
+
 html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {
@@ -61,7 +71,12 @@ html.reduce-motion *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .post-card:hover {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+    .post-card:hover,
+    .ticket-card:hover {
         transform: none !important;
     }
     *, *::before, *::after {
@@ -71,4 +86,3 @@ html.reduce-motion *::after {
         transition-duration: .01ms !important;
     }
 }
-

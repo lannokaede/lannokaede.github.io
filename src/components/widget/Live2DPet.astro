@@ -11,15 +11,15 @@ const sprites = {
 
 <div
 	id="live2d-bocchi-root"
-	class="hidden lg:block fixed left-2 min-[1440px]:left-4 min-[1480px]:left-[4.5rem] bottom-3 z-40 select-none pointer-events-none"
+	class="fixed right-4 bottom-[5.5rem] z-50 select-none pointer-events-none"
 	data-sprite-default={sprites.default}
 	data-sprite-guitar={sprites.guitar}
 	data-sprite-happy={sprites.happy}
 	data-sprite-box={sprites.box}
 	aria-label="角落 Q 版波奇"
 >
-	<!-- Active 2D Chibi Stage -->
-	<div id="bocchi-stage" class="bocchi-stage group relative flex flex-col items-start">
+	<!-- Active 2D Chibi Stage (hidden by default; opened from Guitar-Pick FAB Dock) -->
+	<div id="bocchi-stage" class="bocchi-stage hidden group relative flex flex-col items-end">
 		<!-- Speech Bubble -->
 		<div
 			id="bocchi-bubble"
@@ -88,17 +88,8 @@ const sprites = {
 		</div>
 	</div>
 
-	<!-- Compact Restore Pill (32x32 gutter dot on 1024..1439px, labeled pill on 1440px+) -->
-	<button
-		type="button"
-		id="bocchi-restore-btn"
-		class="bocchi-dock pointer-events-auto hidden items-center justify-center gap-1.5 rounded-full w-8 h-8 min-[1440px]:w-auto min-[1440px]:h-auto min-[1440px]:px-3 min-[1440px]:py-1.5 text-xs font-medium text-75 hover:text-[var(--primary)] transition-all duration-200 cursor-pointer active:scale-95"
-		aria-label="展开 Q 版波奇"
-		title="召唤角落里的 Q 版波奇"
-	>
-		<span class="w-2 h-2 rounded-full bg-pink-400 animate-soft-pulse"></span>
-		<span class="hidden min-[1440px]:inline font-mono-tech text-[0.7rem]">波奇 · 2D</span>
-	</button>
+	<!-- Restore button removed: toggled cleanly via unified Guitar-Pick FAB Dock -->
+	<button type="button" id="bocchi-restore-btn" class="hidden" aria-hidden="true" tabindex="-1"></button>
 </div>
 
 <script>
@@ -142,7 +133,6 @@ function isReducedMotion(): boolean {
 function initChibiBocchi() {
 	const root = document.getElementById("live2d-bocchi-root");
 	if (!root || (window as any).__chibiBocchiInit) return;
-	if (!window.matchMedia("(min-width: 1024px)").matches) return;
 
 	(window as any).__chibiBocchiInit = true;
 
@@ -184,15 +174,11 @@ function initChibiBocchi() {
 		if (saved && POSE_ORDER.includes(saved)) currentPose = saved;
 	} catch {}
 
-	let isHidden = false;
+	let isHidden = true;
 	try {
 		const stored = localStorage.getItem(STORAGE_KEY);
-		if (stored === "1") isHidden = true;
-		else if (stored === "0") isHidden = false;
-		else isHidden = window.innerWidth < 1440;
-	} catch {
-		isHidden = window.innerWidth < 1440;
-	}
+		if (stored === "0" && window.innerWidth >= 1440) isHidden = false;
+	} catch {}
 
 	let bubbleTimer: number | undefined;
 	let tempPoseTimer: number | undefined;
@@ -253,10 +239,8 @@ function initChibiBocchi() {
 				localStorage.setItem(STORAGE_KEY, hidden ? "1" : "0");
 			} catch {}
 		}
-		if (stage && restoreBtn) {
+		if (stage) {
 			stage.classList.toggle("hidden", hidden);
-			restoreBtn.classList.toggle("hidden", !hidden);
-			restoreBtn.classList.toggle("inline-flex", hidden);
 		}
 	}
 
@@ -303,15 +287,17 @@ function initChibiBocchi() {
 		{ passive: true },
 	);
 
-	// Cross-component easter egg listeners
-	window.addEventListener("bocchi:toggle", () => {
+	// Cross-component & Guitar-Pick FAB Dock toggle listeners
+	const handleTogglePet = () => {
 		const next = !isHidden;
 		applyHiddenState(next, true);
 		if (!next) {
 			triggerHop();
-			showBubble("被快捷键召唤出来了……！");
+			showBubble("演、演出准备好了吗……！");
 		}
-	});
+	};
+	window.addEventListener("bocchi:toggle", handleTogglePet);
+	window.addEventListener("bocchi:toggle-pet", handleTogglePet);
 
 	let lastDark = document.documentElement.classList.contains("dark");
 	window.addEventListener("theme:change", (e: Event) => {

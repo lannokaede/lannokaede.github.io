@@ -12,9 +12,7 @@ import Live2DPet from "@components/widget/Live2DPet.astro";
 import { profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
-	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
-	BANNER_HEIGHT_HOME,
 	DARK_MODE,
 	DEFAULT_THEME,
 	LIGHT_MODE,
@@ -201,49 +199,11 @@ const siteLang = lang.replace("_", "-");
 	</body>
 </html>
 
-<style is:global define:vars={{
-	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
-	'banner-height': `${BANNER_HEIGHT}vh`,
-}}>
+<style is:global>
 @tailwind components;
 @layer components {
-	.enable-banner.is-home #banner-wrapper {
-		@apply h-[var(--banner-height-home)]
-	}
-	.enable-banner #banner-wrapper {
-		height: var(--banner-display-height, var(--banner-height));
-	}
-	.enable-banner #banner-media {
-		height: calc(var(--banner-display-height, var(--banner-height)) + 2rem);
-	}
-	@media (min-width: 768px) {
-		.enable-banner #banner-media {
-			height: calc(var(--banner-display-height, var(--banner-height)) + 4.75rem);
-		}
-	}
-	.enable-banner.is-home #banner-media {
-		height: calc(var(--banner-height-home) + 4.75rem);
-	}
-	.enable-banner.is-home #main-grid {
-		@apply translate-y-[var(--banner-height-extend)];
-	}
-	.enable-banner #top-row {
-		height: max(4.5rem, calc(var(--banner-display-height, var(--banner-height)) - 4.5rem));
-		@apply transition-all duration-300
-	}
-	.enable-banner.is-home #top-row {
-		@apply h-[calc(var(--banner-height-home)_-_4.5rem)]
-	}
-	.enable-banner.is-home #sidebar-sticky {
-		@apply top-[calc(1rem_-_var(--banner-height-extend))]
-	}
 	.navbar-hidden {
 		@apply opacity-0 -translate-y-16
-	}
-}
-@media (max-width: 1023px) {
-	.enable-banner {
-		--banner-display-height: min(var(--banner-height), calc(56.25vw + 24px));
 	}
 }
 </style>

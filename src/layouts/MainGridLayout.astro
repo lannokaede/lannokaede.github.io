@@ -1,16 +1,13 @@
 ---
-import BackToTop from "@components/control/BackToTop.astro";
 import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
+import LiveHouseDock from "@components/control/LiveHouseDock.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import TOC from "../components/widget/TOC.astro";
 import { siteConfig } from "../config";
-import {
-	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
-} from "../constants/constants";
 import Layout from "./Layout.astro";
 import { pathsEqual, url } from "../utils/url-utils";
 
@@ -25,6 +22,7 @@ interface Props {
 	modifiedTime?: string;
 	tags?: string[];
 	headings?: MarkdownHeading[];
+	accent?: "bocchi" | "nijika" | "ryo" | "kita";
 }
 
 const {
@@ -38,663 +36,299 @@ const {
 	modifiedTime,
 	tags = [],
 	headings = [],
+	accent = "bocchi",
 } = Astro.props;
+
 const showBanner = siteConfig.banner.enable && pathsEqual(Astro.url.pathname, url("/"));
 const hasBannerCredit = showBanner && siteConfig.banner.credit.enable;
 const hasBannerLink = !!siteConfig.banner.credit.url;
-
-const mainPanelTop = showBanner
-	? `calc(var(--banner-display-height, var(--banner-height)) - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
-	: "6.25rem";
-
 const bannerSrcSet = `${url("/images/anime/bocchi-stage-mobile.webp")} 1280w, ${url("/images/anime/bocchi-stage-1920.webp")} 1920w, ${url(siteConfig.banner.src)} 2560w`;
+const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // KESSOKU BAND // CHENGDU 30.75°N // LANNOKAEDE FIELD NOTES ★ ";
 ---
 
-<Layout
-	title={title}
-	banner={banner}
-	description={description}
-	lang={lang}
-	setOGTypeArticle={setOGTypeArticle}
-	hasMath={hasMath}
-	publishedTime={publishedTime}
-	modifiedTime={modifiedTime}
-	tags={tags}
->
+<Layout {title} {banner} {description} {lang} {setOGTypeArticle} {hasMath} {publishedTime} {modifiedTime} {tags}>
+	<slot slot="head" name="head"></slot>
+	<div id="livehouse-root" data-accent={accent}>
+		<div id="reading-progress" class="reading-progress-bar" aria-hidden="true"></div>
+		<div id="top-row" class="z-50 pointer-events-none sticky top-0 max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
+			<div id="navbar-wrapper" class="pointer-events-auto transition-all">
+				<Navbar></Navbar>
+			</div>
+		</div>
 
-<!-- Reading Progress Bar -->
-<div id="reading-progress" class="reading-progress-bar" aria-hidden="true"></div>
+		{showBanner && (
+			<header id="banner-wrapper" class="relative w-full h-[310px] sm:h-[370px] md:h-[430px] -mt-[4.75rem] z-10 overflow-hidden">
+				<div id="banner-media" class="pointer-events-none absolute inset-0 overflow-hidden">
+					<ImageWrapper id="banner" class="h-full w-full" src={siteConfig.banner.src} mobileSrc={siteConfig.banner.mobileSrc} srcset={bannerSrcSet} sizes="100vw" position={siteConfig.banner.position} priority />
+					<div class="stage-scrim absolute inset-0"></div>
+				</div>
+				<div id="banner-hero-copy" class="pointer-events-none absolute inset-x-0 bottom-[2.65rem] md:bottom-[3rem] z-20">
+					<div class="max-w-[var(--page-width)] mx-auto px-5 md:px-7 flex items-end justify-between gap-4">
+						<div class="min-w-0">
+							<div class="mb-2 flex flex-wrap items-center gap-2">
+								<span class="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 border border-white/20 bg-[#0d0b12]/75 text-[0.72rem] font-mono-tech text-white/95"><span class="w-1.5 h-1.5 rounded-full bg-[#f28cb8] animate-soft-pulse"></span><span>DOORS OPEN</span><span id="hero-clock">--:--:--</span></span>
+								<span class="hidden sm:inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 border border-white/20 bg-[#0d0b12]/75 text-[0.72rem] font-mono-tech tracking-wider text-white/90 uppercase">LIVE @ STARRY · 2026 TOUR</span>
+							</div>
+							<h1 class="font-display text-white text-3xl sm:text-4xl md:text-[3rem] leading-[1.12] font-bold tracking-[-0.02em] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]">{siteConfig.title}</h1>
+							<p class="mt-1.5 text-white/90 text-sm md:text-[1.02rem] drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">{siteConfig.subtitle}</p>
+						</div>
+						<div class="flex max-w-[36%] flex-col items-end gap-2 text-right text-white">
+							<button id="hero-scroll-cue" type="button" class="pointer-events-auto hidden lg:inline-flex items-center rounded-md border border-white/25 bg-black/50 hover:bg-black/70 px-3 py-1.5 font-mono-tech text-xs tracking-widest transition cursor-pointer">SCROLL ↓</button>
+							{hasBannerCredit && (
+								<div class="inline-flex items-center gap-1 rounded bg-black/55 px-2 py-1 text-[0.68rem]">
+									<Icon name="material-symbols:photo-camera-outline" class="shrink-0" aria-hidden="true" />
+									{hasBannerLink ? (
+										<a class="pointer-events-auto hover:underline" href={siteConfig.banner.credit.url} target="_blank" rel="noopener noreferrer">{siteConfig.banner.credit.text}</a>
+									) : <span>{siteConfig.banner.credit.text}</span>}
+								</div>
+							)}
+						</div>
+					</div>
+				</div>
+				<div class="led-ticker absolute inset-x-0 bottom-0 z-20" aria-hidden="true">
+					<div class="led-track"><span>{tickerText}</span><span>{tickerText}</span></div>
+				</div>
+			</header>
+		)}
 
-<!-- Multi-layered kinetic scrolling background stage -->
-<div id="kinetic-bg-stage" class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-    <!-- Layer 1: Kessoku-inspired parallax atmospheric aura washes (soft radial-gradient, zero blur filter overhead) -->
-    <div id="bg-orb-a" class="ambient-orb-bocchi hidden md:block absolute top-[32%] -left-32 w-[30rem] h-[30rem] will-change-transform"></div>
-    <div id="bg-orb-b" class="ambient-orb-right hidden md:block absolute top-[48%] -right-32 w-[28rem] h-[28rem] will-change-transform"></div>
-    <div id="bg-orb-c" class="ambient-orb-nijika hidden lg:block absolute top-[76%] left-[12%] w-[24rem] h-[24rem] will-change-transform"></div>
-    <div id="bg-orb-d" class="ambient-orb-kita hidden lg:block absolute top-[78%] right-[14%] w-[22rem] h-[22rem] will-change-transform"></div>
+		<div class:list={["relative w-full z-20", showBanner ? "mt-6" : "mt-5"]}>
+			<div class="relative max-w-[var(--page-width)] mx-auto">
+				<div id="main-grid" class="transition duration-500 w-full left-0 right-0 grid grid-cols-[17.5rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-5 px-3 md:px-4">
+					<SideBar class="mb-4 row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-3 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
+					<main id="main-content" class="col-span-2 lg:col-span-1 min-w-0"><div id="content-wrapper" class="onload-animation"><slot></slot></div></main>
+					<div class="footer col-span-2 lg:col-start-2 lg:col-span-1 onload-animation"><Footer></Footer></div>
+				</div>
+				{headings.length > 0 && (
+					<aside id="toc-wrapper" class="absolute inset-y-0 left-full hidden 2xl:block" aria-label="文章目录">
+						<div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+							<TOC headings={headings} />
+						</div>
+					</aside>
+				)}
+			</div>
+		</div>
+		<LiveHouseDock />
+	</div>
 
-    <!-- Layer 2: Scroll-parallax architectural blueprint cross-grid -->
-    <div id="bg-scroll-grid" class="bg-scroll-grid absolute -inset-y-48 inset-x-0 will-change-transform"></div>
+	<style>
+		#livehouse-root[data-accent="bocchi"] { --page-accent: var(--bocchi, #f28cb8); }
+		#livehouse-root[data-accent="nijika"] { --page-accent: var(--nijika, #efc55b); }
+		#livehouse-root[data-accent="ryo"] { --page-accent: var(--ryo, #709edb); }
+		#livehouse-root[data-accent="kita"] { --page-accent: var(--kita, #eb7479); }
 
-    <!-- Layer 3: Dual opposing kinetic scrolling typography ribbons -->
-    <div class="bg-marquee-mask absolute inset-x-0 top-[56%] -rotate-[2deg] opacity-90">
-        <div id="bg-marquee-shift-a" class="will-change-transform">
-            <div class="bg-marquee-track bg-marquee-left">
-                <span class="bg-marquee-item">
-                    <span>KESSOKU BAND</span><em class="bg-marquee-sep">✦</em>
-                    <span>STARRY LIVE HOUSE</span><em class="bg-marquee-sep">//</em>
-                    <span>FIELD NOTES</span><em class="bg-marquee-sep">♪</em>
-                    <span>GO · AGENT · VPS</span><em class="bg-marquee-sep">✦</em>
-                    <span>結束バンド</span><em class="bg-marquee-sep">//</em>
-                    <span>LANNOKAEDE</span><em class="bg-marquee-sep">♫</em>
-                </span>
-                <span class="bg-marquee-item" aria-hidden="true">
-                    <span>KESSOKU BAND</span><em class="bg-marquee-sep">✦</em>
-                    <span>STARRY LIVE HOUSE</span><em class="bg-marquee-sep">//</em>
-                    <span>FIELD NOTES</span><em class="bg-marquee-sep">♪</em>
-                    <span>GO · AGENT · VPS</span><em class="bg-marquee-sep">✦</em>
-                    <span>結束バンド</span><em class="bg-marquee-sep">//</em>
-                    <span>LANNOKAEDE</span><em class="bg-marquee-sep">♫</em>
-                </span>
-            </div>
-        </div>
-    </div>
+		#reading-progress {
+			position: fixed;
+			inset: 0 0 auto;
+			width: 100%;
+			z-index: 100;
+			height: 3px;
+			pointer-events: none;
+			background: var(--page-accent);
+			transform: scaleX(var(--read-fraction, 0));
+			transform-origin: left;
+		}
+		.stage-scrim {
+			background:
+				radial-gradient(ellipse at 12% 88%, rgb(242 140 184 / 22%), transparent 48%),
+				linear-gradient(to top, var(--page-bg) 0%, rgb(17 10 22 / 65%) 20%, transparent 74%);
+		}
+		.led-track span {
+			box-sizing: border-box;
+			padding-inline: 1.5rem;
+			white-space: pre;
+		}
+		#toc-wrapper {
+			width: min(16rem, max(0px, calc((100vw - var(--page-width)) / 2 - 1rem)));
+		}
+		:global(html.focus-mode) #main-grid { grid-template-columns: minmax(0, 1fr); }
+		:global(html.focus-mode) #main-grid > :global(:not(main):not(.footer)),
+		:global(html.focus-mode) #toc-wrapper { display: none; }
+		:global(html.focus-mode) #main-content,
+		:global(html.focus-mode) .footer {
+			grid-column: 1;
+			width: min(100%, 52rem);
+			margin-inline: auto;
+		}
+		:global(html.reduce-motion) .led-track,
+		:global(html.reduce-motion) .animate-soft-pulse { animation: none; }
+		@media (prefers-reduced-motion: reduce) {
+			.led-track, .animate-soft-pulse { animation: none; }
+		}
+		@media (max-width: 1023px) {
+			#main-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
+	</style>
 
-    <div class="bg-marquee-mask absolute inset-x-0 top-[80%] -rotate-[2deg] opacity-85">
-        <div id="bg-marquee-shift-b" class="will-change-transform">
-            <div class="bg-marquee-track bg-marquee-right">
-                <span class="bg-marquee-item">
-                    <span>BOCCHI THE ROCK!</span><em class="bg-marquee-sep">♪</em>
-                    <span>CHENGDU 30.75°N</span><em class="bg-marquee-sep">//</em>
-                    <span>SELF-HOSTED NOTES</span><em class="bg-marquee-sep">✦</em>
-                    <span>ENGINEERING LOG</span><em class="bg-marquee-sep">♫</em>
-                    <span>AFTER SCHOOL TEA TIME</span><em class="bg-marquee-sep">//</em>
-                </span>
-                <span class="bg-marquee-item" aria-hidden="true">
-                    <span>BOCCHI THE ROCK!</span><em class="bg-marquee-sep">♪</em>
-                    <span>CHENGDU 30.75°N</span><em class="bg-marquee-sep">//</em>
-                    <span>SELF-HOSTED NOTES</span><em class="bg-marquee-sep">✦</em>
-                    <span>ENGINEERING LOG</span><em class="bg-marquee-sep">♫</em>
-                    <span>AFTER SCHOOL TEA TIME</span><em class="bg-marquee-sep">//</em>
-                </span>
-            </div>
-        </div>
-    </div>
+	<script>
+		const html = document.documentElement;
+		const NOW_STATUSES = [
+			{ label: "build", text: "Go Agent · LibreChat · VPS" },
+			{ label: "music", text: "結束バンド · After School Tea Time" },
+			{ label: "base", text: "UESTC · Chengdu · Field Notes" },
+		];
+		const clockFormat = new Intl.DateTimeFormat("en-GB", {
+			timeZone: "Asia/Shanghai",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			hourCycle: "h23",
+		});
+		let clockTimer: number | undefined;
+		let frame = 0;
+		let currentPost: HTMLElement | null = null;
+		let reachedBottom = false;
+		let statusIndex = 0;
 
-    <!-- Layer 4: Scroll-parallax guitar-string / music-staff SVG wave ribbons -->
-    <svg id="bg-wave-a" class="bg-staff-wave absolute top-[49%] -left-[22vw] w-[144vw] h-[220px] will-change-transform" viewBox="0 0 1920 220" fill="none" preserveAspectRatio="none">
-        <path d="M0,120 C260,44 520,192 840,112 C1160,32 1460,184 1920,98" stroke="var(--bg-wave-primary)" stroke-width="1.35" />
-        <path d="M0,136 C260,60 520,208 840,128 C1160,48 1460,200 1920,114" stroke="var(--bg-wave-pink)" stroke-width="1.1" stroke-dasharray="6 8" />
-        <path d="M0,152 C260,76 520,224 840,144 C1160,64 1460,216 1920,130" stroke="var(--bg-wave-primary)" stroke-width="0.95" opacity="0.72" />
-        <circle cx="310" cy="108" r="3.5" fill="var(--bg-wave-pink)" />
-        <circle cx="840" cy="112" r="3.5" fill="var(--bg-wave-primary)" />
-        <circle cx="1490" cy="148" r="3.5" fill="var(--bg-wave-pink)" />
-    </svg>
+		function react(type: "bottom" | "copy-link" | "copy-code") {
+			window.dispatchEvent(new CustomEvent("bocchi:react", { detail: { type } }));
+		}
 
-    <svg id="bg-wave-b" class="bg-staff-wave absolute top-[73%] -left-[22vw] w-[144vw] h-[200px] will-change-transform" viewBox="0 0 1920 200" fill="none" preserveAspectRatio="none">
-        <path d="M0,96 C320,168 640,26 980,104 C1320,182 1620,42 1920,110" stroke="var(--bg-wave-pink)" stroke-width="1.2" opacity="0.85" />
-        <path d="M0,114 C320,186 640,44 980,122 C1320,200 1620,60 1920,128" stroke="var(--bg-wave-primary)" stroke-width="1.05" stroke-dasharray="4 10" />
-        <circle cx="520" cy="86" r="3" fill="var(--bg-wave-primary)" />
-        <circle cx="1280" cy="146" r="3.5" fill="var(--bg-wave-pink)" />
-    </svg>
+		function updateScroll() {
+			frame = 0;
+			const navbar = document.getElementById("navbar");
+			if (navbar) navbar.dataset.scrolled = String(window.scrollY > 24);
+			let fraction = 0;
+			if (currentPost?.isConnected) {
+				const distance = html.scrollHeight - window.innerHeight;
+				fraction = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 1;
+				if (fraction >= 0.96 && !reachedBottom) {
+					reachedBottom = true;
+					react("bottom");
+				}
+			}
+			document.getElementById("reading-progress")?.style.setProperty("--read-fraction", String(fraction));
+		}
 
-    <!-- Architectural framing dashed center lines -->
-    <div class="hidden min-[1440px]:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-[calc(var(--page-width)+2.5rem)] border-x border-dashed border-[var(--line-divider)] opacity-80"></div>
+		function scheduleScroll() {
+			if (!frame) frame = requestAnimationFrame(updateScroll);
+		}
 
-    <!-- Subtle drifting margin glyphs on ultra-wide screens -->
-    <span class="side-glyph hidden min-[1560px]:block absolute top-[55%] left-[7%] font-mono-tech text-sm text-[var(--primary)]" style="--glyph-dur: 7.5s; --glyph-delay: 0s;">♪</span>
-    <span class="side-glyph hidden min-[1560px]:block absolute top-[69%] left-[10%] font-mono-tech text-xs text-pink-400/75" style="--glyph-dur: 9s; --glyph-delay: 1.8s;">✦</span>
-    <span class="side-glyph hidden min-[1560px]:block absolute top-[62%] right-[8%] font-mono-tech text-xs text-[var(--primary)]" style="--glyph-dur: 8.2s; --glyph-delay: 0.9s;">+</span>
-    <span class="side-glyph hidden min-[1560px]:block absolute top-[85%] right-[10%] font-mono-tech text-sm text-pink-400/75" style="--glyph-dur: 10s; --glyph-delay: 2.6s;">♫</span>
-</div>
+		function syncClock() {
+			window.clearInterval(clockTimer);
+			const clock = document.getElementById("hero-clock");
+			if (!clock || document.hidden) return;
+			const tick = () => { clock.textContent = clockFormat.format(new Date()); };
+			tick();
+			clockTimer = window.setInterval(tick, 1000);
+		}
 
-<!-- Left Margin Editorial Spine Rail (wide desktop only, horizontally clear of Live2D) -->
-<aside id="left-margin-rail" class="pointer-events-none hidden min-[1480px]:flex fixed left-6 top-[70%] -translate-y-1/2 z-20 flex-col items-center gap-3 select-none opacity-75 hover:opacity-100 transition-opacity" aria-hidden="true">
-    <span class="font-mono-tech text-[0.7rem] text-[var(--primary)] leading-none">+</span>
-    <span class="w-px h-6 bg-gradient-to-b from-transparent via-[var(--line-color)] to-[var(--line-color)]"></span>
-    <span class="writing-vertical-lr font-mono-tech text-[0.62rem] tracking-[0.24em] uppercase text-50">
-        FIELD NOTES // LANNOKAEDE · 2026
-    </span>
-    <span class="w-px h-6 bg-[var(--line-color)]"></span>
-    <div class="flex flex-col items-center gap-1.5">
-        <span class="eq-bars"><span></span><span></span><span></span></span>
-        <span id="side-scroll-pct" class="font-mono-tech text-[0.65rem] font-semibold text-[var(--primary)]">00%</span>
-    </div>
-    <span class="font-mono-tech text-[0.7rem] text-30 leading-none">+</span>
-</aside>
+		function syncControls() {
+			const reduced = html.classList.contains("reduce-motion");
+			const focused = html.classList.contains("focus-mode");
+			document.querySelectorAll("[data-motion-label]").forEach(el => {
+				el.textContent = reduced ? "动效：关闭" : "动效：开启";
+			});
+			document.querySelectorAll("[data-focus-label]").forEach(el => {
+				el.textContent = focused ? "退出专注 F" : "专注模式 F";
+			});
+			document.querySelectorAll("[data-focus-toggle]").forEach(el => {
+				el.setAttribute("aria-pressed", String(focused));
+				el.setAttribute("aria-disabled", String(!currentPost));
+			});
+			document.querySelectorAll("[data-motion-toggle]").forEach(el => {
+				el.setAttribute("aria-pressed", String(!reduced));
+			});
+		}
 
-<!-- Right Margin Coordinates & Vertical Scroll Track (wide desktop, hidden on post pages with TOC) -->
-<aside id="right-margin-rail" class="pointer-events-none hidden min-[1480px]:flex fixed right-6 top-[70%] -translate-y-1/2 z-20 flex-col items-center gap-3.5 select-none opacity-75 transition-opacity duration-300" aria-hidden="true">
-    <span class="font-mono-tech text-[0.7rem] text-[var(--primary)] leading-none">+</span>
-    <div class="relative w-[2px] h-24 rounded-full bg-black/10 dark:bg-white/10 overflow-visible">
-        <div id="side-scroll-fill" class="w-full rounded-full bg-[var(--primary)]" style="height: 0%; transition: height 80ms linear;"></div>
-        <span id="side-scroll-dot" class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" style="top: 0%; transition: top 80ms linear;"></span>
-    </div>
-    <span class="writing-vertical-rl font-mono-tech text-[0.65rem] tracking-[0.24em] uppercase text-50">
-        30.75°N · 103.93°E · CHENGDU
-    </span>
-    <span class="w-px h-8 bg-gradient-to-b from-[var(--line-color)] to-transparent"></span>
-    <span class="font-mono-tech text-[0.7rem] text-30 leading-none">+</span>
-</aside>
+		function toggleFocus() {
+			if (!currentPost?.isConnected) return;
+			html.classList.toggle("focus-mode");
+			syncControls();
+			scheduleScroll();
+		}
 
-<!-- Navbar -->
-<slot slot="head" name="head"></slot>
-<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
-    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
-        <Navbar></Navbar>
-    </div>
-</div>
+		function renderStatus() {
+			const { label, text } = NOW_STATUSES[statusIndex];
+			const labelEl = document.getElementById("now-terminal-label");
+			const textEl = document.getElementById("now-terminal-text");
+			if (labelEl) labelEl.textContent = label;
+			if (textEl) textEl.textContent = text;
+		}
 
-<!-- Main page stage -->
-<div id="page-stage">
-<!-- Banner -->
-{showBanner && <div id="banner-wrapper" class="absolute inset-x-0 top-0 z-10 overflow-visible">
-    <div id="banner-media" class="banner-media-mask pointer-events-none fixed inset-x-0 top-0 z-0 overflow-hidden will-change-transform">
-        <ImageWrapper id="banner" class="h-full will-change-transform" src={siteConfig.banner.src}
-                      mobileSrc={siteConfig.banner.mobileSrc} srcset={bannerSrcSet} sizes="100vw" position={siteConfig.banner.position} priority />
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/58 via-black/18 to-black/14"></div>
-        <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(ellipse 48% 58% at 26% 78%, rgba(10, 15, 28, 0.62) 0%, rgba(10, 15, 28, 0.26) 54%, transparent 100%);"></div>
-    </div>
-    <div id="banner-hero-copy" class="pointer-events-none absolute inset-x-0 bottom-[4.5rem] md:bottom-[4.5rem] z-20 will-change-transform">
-        <div class="max-w-[var(--page-width)] mx-auto px-5 md:px-7 flex items-end justify-between gap-4">
-            <div class="max-w-2xl">
-                <div class="hidden sm:flex flex-wrap items-center gap-2 mb-3">
-                    <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 border border-white/20 bg-black/40 backdrop-blur-md text-[0.72rem] font-mono-tech tracking-wider text-white/90 uppercase shadow-sm">
-                        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span>ENGINEERING NOTES · GO / AGENT / VPS</span>
-                    </div>
-                    <div class="hidden md:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 border border-white/15 bg-black/35 backdrop-blur-md text-[0.7rem] font-mono-tech text-white/80">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-soft-pulse"></span>
-                        <span>CHENGDU</span>
-                        <span id="hero-clock">--:--:--</span>
-                    </div>
-                </div>
-                <h1 class="font-display text-white text-2xl sm:text-3xl md:text-[2.75rem] leading-[1.15] font-bold tracking-[-0.02em] drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
-                    {siteConfig.title}
-                </h1>
-                {siteConfig.subtitle && (
-                    <p class="mt-2 text-white/85 text-sm md:text-[1.02rem] font-normal tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-                        {siteConfig.subtitle}
-                    </p>
-                )}
-            </div>
+		async function copyLink(value: string) {
+			try {
+				await navigator.clipboard.writeText(value);
+				react("copy-link");
+			} catch {
+				window.prompt("复制链接", value);
+			}
+		}
 
-            <!-- Interactive scroll-down cue on desktop -->
-            <button type="button" id="hero-scroll-cue" aria-label="向下浏览文章"
-                    class="pointer-events-auto hidden lg:inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 mb-10 border border-white/20 bg-black/40 hover:bg-black/60 backdrop-blur-md text-xs font-mono-tech text-white/85 hover:text-white transition cursor-pointer active:scale-95">
-                <span>SCROLL</span>
-                <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-base text-[var(--primary)] animate-bob-y" />
-            </button>
-        </div>
-    </div>
-</div>}
+		document.addEventListener("click", event => {
+			if (!(event.target instanceof Element)) return;
+			const target = event.target;
+			if (target.closest("[data-focus-toggle]")) {
+				toggleFocus();
+			} else if (target.closest("[data-motion-toggle]")) {
+				const reduced = html.classList.toggle("reduce-motion");
+				try { localStorage.setItem("field-motion", reduced ? "reduced" : "full"); } catch {}
+				syncControls();
+			} else if (target.closest("#hero-scroll-cue")) {
+				const reduced = html.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+				document.getElementById("main-grid")?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+			} else if (target.closest("#now-terminal-btn")) {
+				statusIndex = (statusIndex + 1) % NOW_STATUSES.length;
+				renderStatus();
+			} else if (target.closest("[data-copy-post-link]")) {
+				event.preventDefault();
+				const link = new URL(location.href);
+				link.hash = "";
+				void copyLink(link.href);
+			} else if (target.closest(".copy-btn")) {
+				react("copy-code");
+			} else {
+				const anchor = target.closest<HTMLAnchorElement>(".custom-md a.anchor[href]");
+				if (anchor) void copyLink(anchor.href);
+			}
+		});
 
-<!-- Main content -->
-<div class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>
-    <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
-    <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
-        <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
-    mx-auto gap-4 px-3 md:px-4"
-        >
-            <!-- Banner image credit -->
-            {hasBannerCredit && <a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label="Visit image source"
-                                   class:list={["group onload-animation transition-all absolute flex justify-center items-center rounded-full " +
-                                   "px-3 right-4 -top-[2.25rem] bg-black/65 hover:bg-black/80 h-7 text-xs", {"hover:pr-9 active:bg-black/80": hasBannerLink}]}
-            >
-                <Icon class="text-white/75 text-[1.25rem] mr-1" name="material-symbols:copyright-outline-rounded" ></Icon>
-                <div class="text-white/75 text-xs">{siteConfig.banner.credit.text}</div>
-                <Icon class:list={["transition absolute text-[oklch(0.75_0.14_var(--hue))] right-4 text-[0.75rem] opacity-0",
-                    {"group-hover:opacity-100": hasBannerLink}]}
-                      name="fa6-solid:arrow-up-right-from-square">
-                </Icon>
-            </a>}
+		document.addEventListener("keydown", event => {
+			if (event.key === "Escape" && html.classList.contains("focus-mode")) {
+				html.classList.remove("focus-mode");
+				syncControls();
+				scheduleScroll();
+				return;
+			}
+			if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+			if (event.key.toLowerCase() !== "f" || !currentPost?.isConnected) return;
+			if (event.composedPath().some(el => el instanceof HTMLElement &&
+				(el.isContentEditable || el.matches("input, textarea, select, [role='textbox']")))) return;
+			event.preventDefault();
+			toggleFocus();
+		});
 
+		const reveals = new IntersectionObserver(entries => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				entry.target.classList.add("is-visible");
+				reveals.unobserve(entry.target);
+			}
+		});
 
-            <SideBar class="mb-4 row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-3 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
+		function refreshPage() {
+			const post = document.getElementById("post-container");
+			if (currentPost !== post || !post) {
+				html.classList.remove("focus-mode");
+				reachedBottom = false;
+			}
+			currentPost = post;
+			try {
+				const saved = localStorage.getItem("field-motion");
+				if (saved !== null) html.classList.toggle("reduce-motion", saved === "reduced" || saved === "off");
+			} catch {}
+			reveals.disconnect();
+			document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach(el => reveals.observe(el));
+			renderStatus();
+			syncClock();
+			syncControls();
+			scheduleScroll();
+		}
 
-            <main id="main-content" class="col-span-2 lg:col-span-1 overflow-hidden">
-                <div id="content-wrapper" class="onload-animation">
-                    <slot></slot>
-                </div>
-            </main>
-
-            <div class="footer col-span-2 lg:col-start-2 lg:col-span-1 onload-animation">
-                <Footer></Footer>
-            </div>
-        </div>
-
-        <BackToTop></BackToTop>
-    </div>
-</div>
-</div>
-
-<!-- The things that should be under the banner, only the TOC for now -->
-<div class="absolute w-full z-0 hidden 2xl:block">
-    <div class="relative max-w-[var(--page-width)] mx-auto">
-        <!-- TOC component -->
-        {siteConfig.toc.enable && <div id="toc-wrapper" class:list={["hidden lg:block transition absolute top-0 -right-[var(--toc-width)] w-[var(--toc-width)] items-center",
-            {"toc-hide": showBanner}]}
-        >
-            <div id="toc-inner-wrapper" class="fixed top-14 w-[var(--toc-width)] h-[calc(100vh_-_20rem)] overflow-y-scroll overflow-x-hidden hide-scrollbar">
-                <div id="toc" class="w-full h-full">
-                    <div class="h-8 w-full"></div>
-                    <TOC headings={headings}></TOC>
-                    <div class="h-8 w-full"></div>
-                </div>
-            </div>
-        </div>}
-    </div>
-</div>
-
-<script>
-const RING_CIRCUMFERENCE = 138.23;
-const NOW_STATUSES = [
-    { label: "build", text: "Go Agent · LibreChat · VPS" },
-    { label: "music", text: "結束バンド · After School Tea Time" },
-    { label: "base", text: "UESTC · Chengdu · Field Notes" },
-];
-
-function prefersReducedMotion() {
-    return (
-        document.documentElement.classList.contains("reduce-motion") ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-}
-
-let bottomReactedForPath = "";
-
-// Cached DOM references (populated once at init so scroll frames do zero DOM queries)
-const dom = {
-    isPostPage: Boolean(document.getElementById("post-container")),
-    hasPostToc: Boolean(document.getElementById("post-container")) && Boolean(document.querySelector("#toc a")),
-    bar: document.getElementById("reading-progress"),
-    ring: document.getElementById("back-to-top-ring"),
-    pctText: document.getElementById("side-scroll-pct"),
-    sideFill: document.getElementById("side-scroll-fill"),
-    sideDot: document.getElementById("side-scroll-dot"),
-    rightRail: document.getElementById("right-margin-rail"),
-    navbar: document.getElementById("navbar"),
-    bannerMedia: document.getElementById("banner-media"),
-    banner: document.getElementById("banner"),
-    heroCopy: document.getElementById("banner-hero-copy"),
-    bgGrid: document.getElementById("bg-scroll-grid"),
-    marqueeA: document.getElementById("bg-marquee-shift-a"),
-    marqueeB: document.getElementById("bg-marquee-shift-b"),
-    waveA: document.getElementById("bg-wave-a"),
-    waveB: document.getElementById("bg-wave-b"),
-    orbA: document.getElementById("bg-orb-a"),
-    orbB: document.getElementById("bg-orb-b"),
-    orbC: document.getElementById("bg-orb-c"),
-    orbD: document.getElementById("bg-orb-d"),
-    heroClock: document.getElementById("hero-clock"),
-};
-
-if (dom.rightRail && dom.hasPostToc) {
-    dom.rightRail.style.opacity = "0";
-}
-
-function updateScrollEffects() {
-    const doc = document.documentElement;
-    const scrollTop = window.scrollY || doc.scrollTop;
-    const maxScroll = doc.scrollHeight - window.innerHeight;
-    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
-    const vw = window.innerWidth;
-
-    // Bocchi bottom-of-post greeting (once per post visit)
-    if (dom.isPostPage && maxScroll > 480 && ratio >= 0.96 && bottomReactedForPath !== window.location.pathname) {
-        bottomReactedForPath = window.location.pathname;
-        window.dispatchEvent(new CustomEvent("bocchi:react", { detail: { type: "bottom" } }));
-    }
-
-    // 1. Reading progress bar (on post pages)
-    if (dom.bar) {
-        if (!dom.isPostPage || maxScroll <= 0) {
-            dom.bar.style.opacity = "0";
-            dom.bar.style.width = "0%";
-        } else {
-            dom.bar.style.opacity = scrollTop > 40 ? "1" : "0";
-            dom.bar.style.width = `${(ratio * 100).toFixed(1)}%`;
-        }
-    }
-
-    // 2. Back-to-top SVG circular progress ring
-    if (dom.ring) {
-        dom.ring.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2)}`;
-    }
-
-    // 2b. Wide-screen margin rails (skip work when hidden below 1480px)
-    if (vw >= 1480) {
-        if (dom.pctText) {
-            dom.pctText.textContent = `${String(Math.round(ratio * 100)).padStart(2, "0")}%`;
-        }
-        const pctStr = `${(ratio * 100).toFixed(1)}%`;
-        if (dom.sideFill) dom.sideFill.style.height = pctStr;
-        if (dom.sideDot) dom.sideDot.style.top = pctStr;
-    }
-
-    // 3. Navbar scroll state
-    if (dom.navbar) {
-        if (scrollTop > 36) dom.navbar.setAttribute("data-scrolled", "true");
-        else dom.navbar.removeAttribute("data-scrolled");
-    }
-
-    // 4. Lingering cinematic parallax on Hero Banner & smooth hero copy fade-out
-    const reduced = prefersReducedMotion();
-    if (dom.bannerMedia) {
-        if (reduced) {
-            dom.bannerMedia.style.transform = "";
-            dom.bannerMedia.style.opacity = "";
-            dom.bannerMedia.style.visibility = "";
-            if (dom.banner) dom.banner.style.transform = "";
-        } else {
-            const fadeStart = 200;
-            const fadeRange = 540;
-            const p = Math.min(1, Math.max(0, (scrollTop - fadeStart) / fadeRange));
-            const opacity = Math.pow(1 - p, 1.35);
-            const lingerY = -Math.min(scrollTop, 920) * 0.28;
-            dom.bannerMedia.style.transform = `translate3d(0, ${lingerY.toFixed(1)}px, 0)`;
-            dom.bannerMedia.style.opacity = opacity.toFixed(3);
-            dom.bannerMedia.style.visibility = opacity <= 0.01 ? "hidden" : "visible";
-            if (dom.banner) {
-                const zoom = 1 + Math.min(scrollTop / 740, 1) * 0.065;
-                dom.banner.style.transform = `scale(${zoom.toFixed(4)})`;
-            }
-        }
-    }
-    if (dom.heroCopy) {
-        const heroOpacity = Math.max(0, 1 - scrollTop / 170);
-        dom.heroCopy.style.opacity = heroOpacity.toFixed(2);
-        dom.heroCopy.style.transform = reduced ? "" : `translate3d(0, ${(Math.min(scrollTop, 180) * 0.22).toFixed(1)}px, 0)`;
-    }
-
-    // 5. Multi-layered kinetic scrolling background parallax (skip hidden elements on smaller screens)
-    if (reduced) {
-        [dom.bgGrid, dom.marqueeA, dom.marqueeB, dom.waveA, dom.waveB, dom.orbA, dom.orbB, dom.orbC, dom.orbD].forEach((el) => {
-            if (el) el.style.transform = "";
-        });
-    } else {
-        const clampedY = Math.min(scrollTop, 3200);
-        if (dom.bgGrid) dom.bgGrid.style.transform = `translate3d(0, ${(-(scrollTop * 0.18) % 96).toFixed(1)}px, 0)`;
-        if (dom.marqueeA) dom.marqueeA.style.transform = `translate3d(${(-clampedY * 0.16).toFixed(1)}px, 0, 0)`;
-        if (dom.marqueeB) dom.marqueeB.style.transform = `translate3d(${(clampedY * 0.13).toFixed(1)}px, 0, 0)`;
-        if (dom.waveA) dom.waveA.style.transform = `translate3d(${(clampedY * 0.09).toFixed(1)}px, ${(-clampedY * 0.05).toFixed(1)}px, 0)`;
-        if (dom.waveB) dom.waveB.style.transform = `translate3d(${(-clampedY * 0.08).toFixed(1)}px, ${(-clampedY * 0.035).toFixed(1)}px, 0)`;
-        if (vw >= 768) {
-            if (dom.orbA) dom.orbA.style.transform = `translate3d(${(ratio * 28).toFixed(1)}px, ${(-ratio * 72).toFixed(1)}px, 0)`;
-            if (dom.orbB) dom.orbB.style.transform = `translate3d(${(-ratio * 34).toFixed(1)}px, ${(-ratio * 58).toFixed(1)}px, 0)`;
-        }
-        if (vw >= 1024) {
-            if (dom.orbC) dom.orbC.style.transform = `translate3d(${(ratio * 42).toFixed(1)}px, ${(-ratio * 95).toFixed(1)}px, 0)`;
-            if (dom.orbD) dom.orbD.style.transform = `translate3d(${(-ratio * 36).toFixed(1)}px, ${(-ratio * 84).toFixed(1)}px, 0)`;
-        }
-    }
-}
-
-function updateHeroClock() {
-    if (!dom.heroClock || document.hidden) return;
-    try {
-        dom.heroClock.textContent = new Intl.DateTimeFormat("zh-CN", {
-            timeZone: "Asia/Shanghai",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false,
-        }).format(new Date());
-    } catch {}
-}
-
-function syncMotionToggleLabels() {
-    const reduced = document.documentElement.classList.contains("reduce-motion");
-    document.querySelectorAll<HTMLElement>("[data-motion-label]").forEach((el) => {
-        el.textContent = reduced ? "动效：减弱" : "动效：开启";
-    });
-}
-
-function initScrollReveal() {
-    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    if (items.length === 0) return;
-    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
-        items.forEach((el) => el.classList.add("is-visible"));
-        return;
-    }
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("is-visible");
-                    observer.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
-    );
-    items.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.96) {
-            el.classList.add("is-visible");
-        } else {
-            observer.observe(el);
-        }
-    });
-}
-
-function initInteractiveBindings() {
-    initScrollReveal();
-    syncMotionToggleLabels();
-    updateHeroClock();
-
-    // Hero scroll-down button
-    const scrollCue = document.getElementById("hero-scroll-cue");
-    if (scrollCue && !(scrollCue as any).__bound) {
-        (scrollCue as any).__bound = true;
-        scrollCue.addEventListener("click", () => {
-            const target = document.getElementById("main-grid");
-            if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-        });
-    }
-
-    // Interactive NOW BUILDING status switcher
-    const nowBtn = document.getElementById("now-terminal-btn");
-    if (nowBtn && !(nowBtn as any).__bound) {
-        (nowBtn as any).__bound = true;
-        let idx = 0;
-        nowBtn.addEventListener("click", () => {
-            idx = (idx + 1) % NOW_STATUSES.length;
-            const labelEl = document.getElementById("now-terminal-label");
-            const textEl = document.getElementById("now-terminal-text");
-            if (labelEl) labelEl.textContent = NOW_STATUSES[idx].label;
-            if (textEl) textEl.textContent = NOW_STATUSES[idx].text;
-        });
-    }
-
-    // Copy post link button (article page)
-    document.querySelectorAll<HTMLButtonElement>("[data-copy-post-link]").forEach((btn) => {
-        if ((btn as any).__bound) return;
-        (btn as any).__bound = true;
-        btn.addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(window.location.href);
-                const label = btn.querySelector<HTMLElement>("[data-copy-link-label]");
-                if (label) {
-                    const prev = label.textContent || "复制文章链接";
-                    label.textContent = "已复制链接 ✓";
-                    window.setTimeout(() => {
-                        label.textContent = prev;
-                    }, 2200);
-                }
-                window.dispatchEvent(new CustomEvent("bocchi:react", { detail: { type: "copy-link" } }));
-            } catch {}
-        });
-    });
-
-    // Click heading anchor (#) to copy section link + trigger Bocchi reaction
-    document.querySelectorAll<HTMLAnchorElement>(".custom-md a.anchor").forEach((anchor) => {
-        if ((anchor as any).__bound) return;
-        (anchor as any).__bound = true;
-        anchor.setAttribute("title", "复制本节链接");
-        anchor.addEventListener("click", async (e) => {
-            const href = anchor.getAttribute("href");
-            if (!href || !href.startsWith("#")) return;
-            e.preventDefault();
-            const fullUrl = new URL(href, window.location.href).toString();
-            try {
-                window.history.replaceState(null, "", href);
-                await navigator.clipboard.writeText(fullUrl);
-                const iconEl = anchor.querySelector<HTMLElement>(".anchor-icon");
-                if (iconEl) {
-                    const prev = iconEl.textContent || "#";
-                    iconEl.textContent = "✓";
-                    window.setTimeout(() => {
-                        iconEl.textContent = prev;
-                    }, 1500);
-                }
-                window.dispatchEvent(new CustomEvent("bocchi:react", { detail: { type: "copy-link" } }));
-            } catch {
-                window.location.hash = href;
-            }
-        });
-    });
-
-    // Footer motion toggle buttons (desktop + mobile instances)
-    document.querySelectorAll<HTMLElement>("[data-motion-toggle]").forEach((btn) => {
-        if ((btn as any).__bound) return;
-        (btn as any).__bound = true;
-        btn.addEventListener("click", () => {
-            const root = document.documentElement;
-            const nextReduced = !root.classList.contains("reduce-motion");
-            root.classList.toggle("reduce-motion", nextReduced);
-            try {
-                localStorage.setItem("field-motion", nextReduced ? "reduced" : "full");
-            } catch {}
-            syncMotionToggleLabels();
-            updateScrollEffects();
-            if (nextReduced) {
-                document.querySelectorAll<HTMLElement>("[data-tilt],[data-magnetic]").forEach((el) => {
-                    el.style.transform = "";
-                });
-            }
-        });
-    });
-
-    // 3D Micro-Tilt reset on leave
-    document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((card) => {
-        if ((card as any).__tiltBound) return;
-        (card as any).__tiltBound = true;
-        card.addEventListener("pointerleave", () => {
-            card.style.transform = "";
-        });
-    });
-
-    // Magnetic button reset on leave
-    document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((btn) => {
-        if ((btn as any).__magBound) return;
-        (btn as any).__magBound = true;
-        btn.addEventListener("pointerleave", () => {
-            btn.style.transform = "";
-        });
-    });
-}
-
-function handlePointerMove(e: PointerEvent) {
-    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
-    const rawTarget = e.target as HTMLElement | null;
-
-    // 1. Spotlight + illuminated 1px border rim
-    const spot = rawTarget?.closest<HTMLElement>("[data-spotlight]");
-    if (spot) {
-        const rect = spot.getBoundingClientRect();
-        spot.style.setProperty("--mouse-x", `${(e.clientX - rect.left).toFixed(1)}px`);
-        spot.style.setProperty("--mouse-y", `${(e.clientY - rect.top).toFixed(1)}px`);
-    }
-
-    // 2. Subtle 3D micro-tilt on Bento cards
-    const tilt = rawTarget?.closest<HTMLElement>("[data-tilt]");
-    if (tilt) {
-        const rect = tilt.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        const rx = (-ny * 4.2).toFixed(2);
-        const ry = (nx * 4.2).toFixed(2);
-        tilt.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-    }
-
-    // 3. Magnetic pull on small icon buttons
-    const mag = rawTarget?.closest<HTMLElement>("[data-magnetic]");
-    if (mag) {
-        const rect = mag.getBoundingClientRect();
-        const dx = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)) * 4;
-        const dy = ((e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)) * 4;
-        mag.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    }
-}
-
-function spawnClickSpark(e: MouseEvent) {
-    if (prefersReducedMotion()) return;
-    const x = e.clientX;
-    const y = e.clientY;
-    if (x === 0 && y === 0) return;
-
-    const ring = document.createElement("span");
-    ring.className = "click-spark-ring";
-    ring.style.left = `${x}px`;
-    ring.style.top = `${y}px`;
-    document.body.appendChild(ring);
-    setTimeout(() => ring.remove(), 500);
-
-    const count = 6;
-    for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
-        const dist = 16 + Math.random() * 10;
-        const dot = document.createElement("span");
-        dot.className = "click-spark-dot";
-        dot.style.left = `${x}px`;
-        dot.style.top = `${y}px`;
-        dot.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
-        dot.style.setProperty("--dy", `${(Math.sin(angle) * dist).toFixed(1)}px`);
-        document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 540);
-    }
-}
-
-if (!(window as any).__blogMotionBound) {
-    (window as any).__blogMotionBound = true;
-    let ticking = false;
-    const onScroll = () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-            updateScrollEffects();
-            ticking = false;
-        });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    document.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("click", (e) => {
-        spawnClickSpark(e);
-        const target = e.target as HTMLElement | null;
-        if (target?.closest(".copy-btn")) {
-            window.dispatchEvent(new CustomEvent("bocchi:react", { detail: { type: "copy-code" } }));
-        }
-    }, { passive: true });
-    if (dom.heroClock) {
-        let clockTimer: number | null = window.setInterval(updateHeroClock, 1000);
-        document.addEventListener("visibilitychange", () => {
-            if (document.hidden) {
-                if (clockTimer !== null) {
-                    window.clearInterval(clockTimer);
-                    clockTimer = null;
-                }
-            } else {
-                updateHeroClock();
-                if (clockTimer === null) {
-                    clockTimer = window.setInterval(updateHeroClock, 1000);
-                }
-            }
-        });
-    }
-}
-initInteractiveBindings();
-updateScrollEffects();
-</script>
+		window.addEventListener("scroll", scheduleScroll, { passive: true });
+		window.addEventListener("resize", scheduleScroll);
+		document.addEventListener("visibilitychange", syncClock);
+		document.addEventListener("astro:page-load", refreshPage);
+		document.addEventListener("swup:page:view", refreshPage);
+		refreshPage();
+	</script>
 </Layout>
