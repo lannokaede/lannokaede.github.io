@@ -9,7 +9,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "lannokaede 的手记",
-	subtitle: "Go 后端、Agent 与服务器记录",
+	subtitle: "Go 后端、Agent 和一些本机实验",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
 		hue: 340,
@@ -65,7 +65,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "/images/avatar.webp",
 	name: "lannokaede",
-	bio: "电子科大软件工程在读，平时写 Go 后端和本地 Agent 工具。",
+	bio: "电子科大软件工程在读。平时写 Go，最近也在跑 AI Infra 实验、写脚本剪视频。",
 	links: [
 		{
 			name: "邮箱",

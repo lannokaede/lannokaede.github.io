@@ -23,6 +23,18 @@ const activeProjects = [
 		href: url("/posts/lanagent/00-roadmap/"),
 	},
 	{
+		name: "AI Infra 选题与复现",
+		badge: "CPU · Datasets",
+		desc: "在笔记本上复现 Agent 调度和训练数据缓存问题，记录实验条件、对照结果以及几个暂停的选题。",
+		href: url("/posts/ai-infra-cpu/"),
+	},
+	{
+		name: "用脚本剪视频",
+		badge: "Blender · FFmpeg",
+		desc: "用 Astra 写剪辑脚本，生成多轨 Blender 工程，处理《终末地》录像的镜头、配乐、字幕和音画校验。",
+		href: url("/posts/astra-ai-video/"),
+	},
+	{
 		name: "自用 AI 聊天站",
 		badge: "LibreChat · Docker",
 		desc: "VPS 上自建 LibreChat 接多条模型线路，把 API 余额与 Codex 用量直接塞进顶栏模型选择器旁。",
@@ -52,9 +64,11 @@ const techStack = [
 	"Linux / VPS",
 	"Agent / MCP",
 	"LibreChat",
+	"Python",
+	"Blender / FFmpeg",
 ];
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description="电子科大软件工程在读，平时写 Go 后端、本地 Agent 工具与自建服务排坑记录。" accent="bocchi">
+<MainGridLayout title={i18n(I18nKey.about)} description="电子科大软件工程在读，记录 Go 后端、Agent 开发、AI Infra 实验和视频剪辑。" accent="bocchi">
     <div class="flex flex-col gap-4 w-full">
         <!-- Band Member Profile Window -->
         <div class="card-base z-10 overflow-hidden relative w-full">
@@ -79,7 +93,7 @@ const techStack = [
                     <span class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
                     <span class="font-mono-tech text-[0.68rem] text-[var(--ink-muted)] truncate">~/discography</span>
                 </div>
-                <span class="font-mono-tech text-[0.64rem] text-[var(--ink-muted)] shrink-0">DISCOGRAPHY · {activeProjects.length} RELEASES</span>
+                <span class="font-mono-tech text-[0.64rem] text-[var(--ink-muted)] shrink-0">DISCOGRAPHY · {activeProjects.length} TRACKS</span>
             </div>
             <div class="p-5 md:p-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
