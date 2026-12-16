@@ -272,7 +272,7 @@ onMount(() => {
 let quickPrompts = $derived(
 	hasArticleContext
 		? ["总结一下这篇文章的核心做法", "这里面最容易踩的坑是什么？"]
-		: ["这个博客里最近更新了哪些内容？", "Datasets 缓存为什么会导致训练测试交叉？"],
+		: ["这个博客里最近更新了哪些内容？", "这轮 Agent 调度实验为什么中途停了？"],
 );
 </script>
 
