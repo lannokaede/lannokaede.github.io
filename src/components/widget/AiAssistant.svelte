@@ -95,8 +95,13 @@ async function scrollToBottom() {
 	}
 }
 
+function setChatOpen(open: boolean) {
+	isOpen = open;
+	window.dispatchEvent(new CustomEvent("bocchi:chat-state", { detail: { open: isOpen } }));
+}
+
 async function openChat() {
-	isOpen = true;
+	setChatOpen(true);
 	getPageContext();
 	void refreshStatus();
 	await tick();
@@ -105,7 +110,7 @@ async function openChat() {
 }
 
 function closeChat() {
-	isOpen = false;
+	setChatOpen(false);
 	showKeyBar = false;
 }
 
@@ -260,13 +265,14 @@ onMount(() => {
 	window.addEventListener("bocchi:chat", onOpen);
 	return () => {
 		window.removeEventListener("bocchi:chat", onOpen);
+		if (isOpen) closeChat();
 	};
 });
 
 let quickPrompts = $derived(
 	hasArticleContext
 		? ["总结一下这篇文章的核心做法", "这里面最容易踩的坑是什么？"]
-		: ["这个博客里主要写了哪些项目？", "LanAgent 的断点续跑是怎么实现的？"],
+		: ["这个博客里最近更新了哪些内容？", "Datasets 缓存为什么会导致训练测试交叉？"],
 );
 </script>
 
@@ -277,7 +283,7 @@ let quickPrompts = $derived(
 	<section
 		id="bocchi-ai-panel"
 		aria-label="波奇 AI 小助手"
-		class="card-base fixed z-50 left-3 right-3 bottom-[5.5rem] sm:left-auto sm:right-5 sm:bottom-[5.5rem] w-auto sm:w-[23.5rem] flex flex-col overflow-hidden"
+		class="card-base fixed z-[55] left-3 right-3 bottom-[5.5rem] sm:left-auto sm:right-5 sm:bottom-[5.5rem] w-auto sm:w-[23.5rem] flex flex-col overflow-hidden"
 		style="max-height: min(32rem, calc(100vh - 7.5rem));"
 	>
 		<!-- Window Chrome -->
@@ -370,7 +376,7 @@ let quickPrompts = $derived(
 						</div>
 					</div>
 					<p class="text-xs text-75 leading-relaxed mb-2.5">
-						可以直接问当前文章里的配置细节，或者博客里提到的 Go / Agent / VPS 相关问题。访客每小时限 {limit} 次提问。
+						可以直接问当前文章里的实验和配置细节，或者博客里提到的 Go / Agent / AI Infra / Blender 相关问题。访客每小时限 {limit} 次提问。
 					</p>
 					<div class="flex flex-wrap gap-1.5">
 						{#each quickPrompts as q}

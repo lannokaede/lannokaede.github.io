@@ -43,7 +43,7 @@ const showBanner = siteConfig.banner.enable && pathsEqual(Astro.url.pathname, ur
 const hasBannerCredit = showBanner && siteConfig.banner.credit.enable;
 const hasBannerLink = !!siteConfig.banner.credit.url;
 const bannerSrcSet = `${url("/images/anime/bocchi-stage-mobile.webp")} 1280w, ${url("/images/anime/bocchi-stage-1920.webp")} 1920w, ${url(siteConfig.banner.src)} 2560w`;
-const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // KESSOKU BAND // CHENGDU 30.75°N // LANNOKAEDE FIELD NOTES ★ ";
+const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: KESSOKU BAND // GO · AGENT · AI INFRA // BLENDER · FFMPEG // LANNOKAEDE FIELD NOTES · CHENGDU ★ ";
 ---
 
 <Layout {title} {banner} {description} {lang} {setOGTypeArticle} {hasMath} {publishedTime} {modifiedTime} {tags}>
@@ -100,7 +100,7 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 				</div>
 				{headings.length > 0 && (
 					<aside id="toc-wrapper" class="absolute inset-y-0 left-full hidden 2xl:block" aria-label="文章目录">
-						<div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+						<div id="toc-inner-wrapper" class="sticky top-24 !max-h-[calc(100vh-7rem)] overflow-y-auto">
 							<TOC headings={headings} />
 						</div>
 					</aside>
@@ -162,9 +162,9 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 	<script>
 		const html = document.documentElement;
 		const NOW_STATUSES = [
-			{ label: "build", text: "Go Agent · LibreChat · VPS" },
-			{ label: "music", text: "結束バンド · After School Tea Time" },
-			{ label: "base", text: "UESTC · Chengdu · Field Notes" },
+			{ label: "build", text: "LanAgent · AI Infra" },
+			{ label: "edit", text: "Blender · FFmpeg" },
+			{ label: "music", text: "結束バンド · 放課後ティータイム" },
 		];
 		const clockFormat = new Intl.DateTimeFormat("en-GB", {
 			timeZone: "Asia/Shanghai",
@@ -245,10 +245,20 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 			if (textEl) textEl.textContent = text;
 		}
 
-		async function copyLink(value: string) {
+		const copyTimers = new WeakMap<Element, number>();
+		async function copyLink(value: string, button?: Element) {
 			try {
 				await navigator.clipboard.writeText(value);
 				react("copy-link");
+				const label = button?.querySelector("[data-copy-link-label]");
+				if (label) {
+					window.clearTimeout(copyTimers.get(label));
+					label.textContent = "已复制链接 ✓";
+					copyTimers.set(label, window.setTimeout(() => {
+						label.textContent = "复制文章链接";
+						copyTimers.delete(label);
+					}, 1800));
+				}
 			} catch {
 				window.prompt("复制链接", value);
 			}
@@ -257,6 +267,7 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 		document.addEventListener("click", event => {
 			if (!(event.target instanceof Element)) return;
 			const target = event.target;
+			const copyButton = target.closest("[data-copy-post-link]");
 			if (target.closest("[data-focus-toggle]")) {
 				toggleFocus();
 			} else if (target.closest("[data-motion-toggle]")) {
@@ -269,11 +280,11 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 			} else if (target.closest("#now-terminal-btn")) {
 				statusIndex = (statusIndex + 1) % NOW_STATUSES.length;
 				renderStatus();
-			} else if (target.closest("[data-copy-post-link]")) {
+			} else if (copyButton) {
 				event.preventDefault();
 				const link = new URL(location.href);
 				link.hash = "";
-				void copyLink(link.href);
+				void copyLink(link.href, copyButton);
 			} else if (target.closest(".copy-btn")) {
 				react("copy-code");
 			} else {
@@ -303,7 +314,7 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 				entry.target.classList.add("is-visible");
 				reveals.unobserve(entry.target);
 			}
-		});
+		}, { rootMargin: "120px 0px" });
 
 		function refreshPage() {
 			const post = document.getElementById("post-container");
@@ -317,7 +328,13 @@ const tickerText = "★ STARRY LIVE HOUSE // NOW PLAYING: GO · AGENT · VPS // 
 				if (saved !== null) html.classList.toggle("reduce-motion", saved === "reduced" || saved === "off");
 			} catch {}
 			reveals.disconnect();
-			document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach(el => reveals.observe(el));
+			document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach(el => {
+				if (el.getBoundingClientRect().top <= window.innerHeight + 120) {
+					el.classList.add("is-visible");
+				} else {
+					reveals.observe(el);
+				}
+			});
 			renderStatus();
 			syncClock();
 			syncControls();

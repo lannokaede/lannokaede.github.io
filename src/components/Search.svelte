@@ -41,6 +41,8 @@ const fakeResult: SearchResult[] = [
 const quickActions: QuickAction[] = [
 	{ id: "home", label: "回到主页", hint: "/", icon: "material-symbols:home-outline-rounded", href: url("/") },
 	{ id: "archive", label: "浏览文章归档", hint: "/archive/", icon: "material-symbols:inventory-2-outline-rounded", href: url("/archive/") },
+	{ id: "anime", label: "追番", hint: "/anime/", icon: "material-symbols:movie-outline-rounded", href: url("/anime/") },
+	{ id: "friends", label: "友链", hint: "/friends/", icon: "material-symbols:group-outline-rounded", href: url("/friends/") },
 	{ id: "about", label: "关于 lannokaede", hint: "/about/", icon: "material-symbols:person-outline-rounded", href: url("/about/") },
 	{
 		id: "theme",
@@ -272,6 +274,7 @@ $: if (initialized) {
         aria-label={i18n(I18nKey.search)}
         bind:value={keywordDesktop}
         on:focus={() => openPanel(false)}
+        on:click={() => openPanel(false)}
         class="transition-all pl-9 pr-14 text-sm bg-transparent outline-0
          h-full w-44 focus:w-60 text-black/75 dark:text-white/80 placeholder:text-black/35 dark:placeholder:text-white/35"
     >
@@ -292,7 +295,7 @@ top-[4.75rem] left-3 md:left-[unset] right-3 md:right-4 shadow-2xl rounded-2xl o
     <!-- Studio Window Chrome -->
     <div class="win-chrome">
         <div class="flex items-center gap-2 min-w-0">
-            <span class="win-dots win-dots-vivid" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
             <span class="font-mono-tech text-[0.66rem] text-50 truncate">
                 {showQuickActions ? "~/command-palette" : `~/search?q=${activeKeyword}`}
             </span>
@@ -347,7 +350,7 @@ top-[4.75rem] left-3 md:left-[unset] right-3 md:right-4 shadow-2xl rounded-2xl o
         {:else if result.length === 0}
             <div class="py-8 px-4 text-center">
                 <div class="text-sm font-medium text-75">没有找到包含「{activeKeyword}」的文章</div>
-                <div class="mt-1 text-xs text-50">可以试试更短的关键词，比如 Go、Agent、Docker 或 VPS。</div>
+                <div class="mt-1 text-xs text-50">可以试试更短的关键词，比如 Go、Agent、Infra、Datasets 或 Blender。</div>
             </div>
         {:else}
             <div class="px-2 pt-0.5 pb-1.5 font-mono-tech text-[0.64rem] text-50">

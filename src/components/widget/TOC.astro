@@ -36,12 +36,12 @@ const visibleHeadings = headings.filter((heading) => heading.depth < minDepth + 
 <div class="card-base overflow-hidden">
     <div class="win-chrome">
         <div class="flex items-center gap-1.5 min-w-0">
-            <span class="win-dots text-50" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="font-mono-tech text-[0.64rem] text-50 truncate">~/toc</span>
+            <span class="win-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+            <span class="font-mono-tech text-[0.64rem] truncate">~/toc</span>
         </div>
-        <span class="font-mono-tech text-[0.6rem] text-50 shrink-0">{visibleHeadings.length} 节</span>
+        <span class="font-mono-tech text-[0.6rem] shrink-0">{visibleHeadings.length} 节</span>
     </div>
-    <table-of-contents class:list={[className, "group block relative p-2"]}>
+    <table-of-contents id="toc" class:list={[className, "group block relative isolate p-2"]}>
         {visibleHeadings.map((heading) =>
                 <a href={`#${heading.slug}`} class="px-2 flex gap-2 relative transition w-full min-h-8 rounded-xl
             hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-1.5

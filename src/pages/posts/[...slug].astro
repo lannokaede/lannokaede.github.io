@@ -57,8 +57,12 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
 const inlineHeadings = headings.filter(({ depth }) => depth >= 2 && depth <= 3);
 const seriesName = entry.data.series?.trim();
 const seriesIndex = seriesPosts.findIndex((post) => post.slug === entry.slug) + 1;
-const pageAccent = entry.data.category === "技术笔记" ? "ryo"
-  : entry.data.category === "项目复盘" ? "nijika" : "bocchi";
+const categoryAccents = new Map<string, "ryo" | "nijika" | "bocchi">([
+  ["技术笔记", "ryo"],
+  ["项目复盘", "nijika"],
+  ["研究手记", "bocchi"],
+]);
+const pageAccent = categoryAccents.get(entry.data.category ?? "") ?? "bocchi";
 const stampClass = `stamp-${pageAccent}`;
 const coverTransitionName = `post-cover-${entry.slug.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 const lastDate = entry.data.updated ?? entry.data.published;
@@ -67,7 +71,7 @@ const isOutdated = ageMonths >= 6;
 
 const articleUrl = new URL(getPostUrlBySlug(entry.slug), Astro.site ?? Astro.url);
 const description = entry.data.description || entry.data.title;
-const readingStats = remarkPluginFrontmatter.readingTime;
+const { words, minutes } = remarkPluginFrontmatter;
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -89,6 +93,11 @@ const jsonLd = {
   description={description}
   lang={entry.data.lang}
   banner={entry.data.image}
+  setOGTypeArticle={true}
+  hasMath={Boolean(remarkPluginFrontmatter.hasMath)}
+  publishedTime={entry.data.published.toISOString()}
+  modifiedTime={lastDate.toISOString()}
+  tags={entry.data.tags}
   headings={headings}
   accent={pageAccent}
 >
@@ -111,7 +120,7 @@ const jsonLd = {
         {seriesName && <a href="#series-nav" class="btn-regular mb-3 rounded-full px-3 py-1 text-xs font-mono-tech">{seriesName} 系列 · 第 {seriesIndex}/{seriesPosts.length} 篇</a>}
       </div>
       <h1 data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title" class="transition w-full block font-display font-bold mb-3 text-2xl md:text-[2.1rem] leading-snug text-[var(--ink)] border-l-4 border-[var(--page-accent)] pl-3.5">{entry.data.title}</h1>
-      {readingStats && <p class="mb-2 text-xs font-mono-tech">{readingStats.words} 字 · 约 {Math.max(1, Math.ceil(readingStats.minutes))} 分钟</p>}
+      {words > 0 && minutes > 0 && <p class="mb-2 text-xs font-mono-tech text-[var(--ink-muted)]">{words} 字 · 约 {Math.max(1, Math.ceil(minutes))} 分钟</p>}
       <PostMetadata class="mb-5" published={entry.data.published} updated={entry.data.updated} tags={entry.data.tags} category={entry.data.category} />
 
       {entry.data.image && (

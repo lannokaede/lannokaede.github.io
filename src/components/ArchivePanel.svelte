@@ -155,6 +155,7 @@
                   class="category"
                   class:technical={post.data.category === "技术笔记"}
                   class:project={post.data.category === "项目复盘"}
+                  class:research={post.data.category === "研究手记"}
                   href={post.data.category?.trim()
                     ? `${archiveUrl}?category=${encodeURIComponent(post.data.category.trim())}`
                     : `${archiveUrl}?uncategorized`}
@@ -252,5 +253,6 @@
   .category { font-weight: 600; }
   .technical, .chip { color: var(--blue); background: color-mix(in srgb, var(--blue) 13%, transparent); }
   .project { color: #1d1a24; background: #f5c842; }
+  .research { color: var(--bocchi-ink); background: var(--bocchi-soft); }
   .pill-tag:hover, .category:hover { text-decoration: underline; }
 </style>

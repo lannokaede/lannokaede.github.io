@@ -133,7 +133,8 @@ const siteLang = lang.replace("_", "-");
 		<!-- Set the theme before the page is rendered to avoid a flash -->
 		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
 			try {
-				if (localStorage.getItem('field-motion') === 'reduced') {
+				const motion = localStorage.getItem('field-motion');
+				if (motion === 'reduced' || motion === 'off') {
 					document.documentElement.classList.add('reduce-motion');
 				}
 			} catch {}
@@ -201,11 +202,6 @@ const siteLang = lang.replace("_", "-");
 
 <style is:global>
 @tailwind components;
-@layer components {
-	.navbar-hidden {
-		@apply opacity-0 -translate-y-16
-	}
-}
 </style>
 
 <script>
@@ -214,9 +210,7 @@ import { OverlayScrollbars } from 'overlayscrollbars';
 import { getHue, getStoredTheme, setHue, setTheme } from "../utils/setting-utils";
 import {
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_HOME,
 	BANNER_HEIGHT_EXTEND,
-	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT
 } from "../constants/constants";
 
 function setClickOutsideToClose(panel: string, ignores: string[]) {
@@ -299,7 +293,6 @@ initCustomScrollbar();
 // Cached DOM references for rAF-throttled scroll handler
 const backToTopBtn = document.getElementById('back-to-top-btn');
 const tocWrapper = document.getElementById('toc-wrapper');
-const navbarWrapper = document.getElementById('navbar-wrapper');
 const bannerWrapper = document.getElementById('banner-wrapper');
 const hasBanner = Boolean(bannerWrapper);
 
@@ -317,21 +310,6 @@ function scrollFunction() {
 		} else {
 			tocWrapper.classList.toggle('toc-hide', scrollTop <= bannerHeight);
 		}
-	}
-
-	if (!hasBanner) {
-		navbarWrapper?.classList.remove('navbar-hidden');
-		return;
-	}
-	if (navbarWrapper) {
-		const NAVBAR_HEIGHT = 72;
-		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16;
-		let bannerPx = bannerWrapper ? bannerWrapper.offsetHeight : bannerHeight;
-		if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
-			bannerPx = window.innerHeight * (BANNER_HEIGHT_HOME / 100);
-		}
-		const threshold = bannerPx - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16;
-		navbarWrapper.classList.toggle('navbar-hidden', scrollTop >= threshold);
 	}
 }
 
