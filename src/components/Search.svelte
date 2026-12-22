@@ -350,7 +350,7 @@ top-[4.75rem] left-3 md:left-[unset] right-3 md:right-4 shadow-2xl rounded-2xl o
         {:else if result.length === 0}
             <div class="py-8 px-4 text-center">
                 <div class="text-sm font-medium text-75">没有找到包含「{activeKeyword}」的文章</div>
-                <div class="mt-1 text-xs text-50">可以试试更短的关键词，比如 Go、Agent、检索、Docker 或 Blender。</div>
+                <div class="mt-1 text-xs text-50">可以试试更短的关键词，比如 Go、Agent、实验、Docker 或 Blender。</div>
             </div>
         {:else}
             <div class="px-2 pt-0.5 pb-1.5 font-mono-tech text-[0.64rem] text-50">
